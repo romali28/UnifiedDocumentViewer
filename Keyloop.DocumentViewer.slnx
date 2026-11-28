@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Keyloop.DocumentViewer.Api/Keyloop.DocumentViewer.Api.csproj" />
+    <Project Path="src/Keyloop.DocumentViewer.Application/Keyloop.DocumentViewer.Application.csproj" />
+    <Project Path="src/Keyloop.DocumentViewer.Domain/Keyloop.DocumentViewer.Domain.csproj" />
+    <Project Path="src/Keyloop.DocumentViewer.Infrastructure/Keyloop.DocumentViewer.Infrastructure.csproj" />
+  </Folder>
+</Solution>
