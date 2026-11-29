@@ -420,7 +420,205 @@ of stored vehicle identifiers.
 
 ## 10. Observability
 
-To be completed.
+### 10.1 Observability Strategy
+
+The application uses logging, metrics and distributed
+tracing to provide visibility into request processing,
+external system behaviour and application reliability.
+
+### 10.2 Structured Logging
+
+ASP.NET Core ILogger is used for structured logging.
+
+The application records:
+
+- Search initiation and completion.
+- External API request outcomes.
+- External API execution duration.
+- Partial and failed search outcomes.
+- Database persistence failures.
+- Unexpected application exceptions.
+
+Appropriate logging levels are used to distinguish
+normal operations, warnings and errors.
+
+Sensitive document content and full vehicle identifiers
+will not be included in application logs.
+
+### 10.3 Distributed Tracing
+
+The application uses .NET Activity infrastructure
+and W3C trace context propagation.
+
+A shared trace identifier allows related operations
+to be correlated across application components.
+
+Individual operations can have separate span identifiers.
+
+Trace identifiers will be included in structured logs
+where appropriate.
+
+OpenTelemetry-compatible instrumentation will support
+future integration with monitoring platforms such as
+Azure Application Insights.
+
+### 10.4 Metrics
+
+The application will track:
+
+- Total search requests.
+- Successful search count.
+- Partial search count.
+- Failed search count.
+- External API execution duration.
+- Overall search execution duration.
+- Database persistence failure count.
+
+Metrics will use bounded labels such as source and
+search outcome.
+
+Vehicle identifiers will not be used as metric labels.
+
+### 10.5 Health Monitoring
+
+A lightweight application health endpoint will be
+provided to support basic availability monitoring.
+
+Production deployments may introduce separate
+liveness and readiness health checks.
+
+Monitoring should distinguish application availability
+from external dealership system availability.
+
+## 11. Scalability and Reliability
+
+### 11.1 Asynchronous Processing
+
+External API requests are initiated concurrently
+and coordinated using Task.WhenAll.
+
+Asynchronous I/O avoids unnecessarily blocking
+request-processing threads while waiting for
+external system responses.
+
+Task.Run is not required for asynchronous HTTP
+operations.
+
+### 11.2 Timeout Strategy
+
+Each external API attempt has an initial timeout
+of three seconds.
+
+The overall search operation has a target execution
+budget of eight seconds.
+
+These values are initial design assumptions and
+may be adjusted following performance testing.
+
+Timeout configuration will be externalized where
+appropriate.
+
+### 11.3 Retry Strategy
+
+A maximum of one retry is permitted for eligible
+transient external API failures.
+
+Examples include:
+
+- Temporary network failures.
+- Transient server errors.
+- Eligible timeout failures.
+
+Retries use a short delay with jitter and must
+respect the overall operation budget.
+
+Client cancellation and permanent client errors
+will not be retried.
+
+Retries are appropriate because external document
+retrieval uses read-only HTTP GET operations.
+
+### 11.4 Partial Failure Handling
+
+Each external API operation produces an independent
+outcome.
+
+When both systems succeed, the application returns
+the complete consolidated document list.
+
+When only one system succeeds, the application
+returns available documents and explicitly identifies
+the failed source.
+
+When both systems fail, the application returns
+HTTP 503 Service Unavailable.
+
+### 11.5 Cancellation
+
+CancellationToken is propagated from the incoming
+HTTP request to application services, external HTTP
+operations and database operations.
+
+Client cancellation stops unnecessary processing
+and is not treated as an ordinary external system
+failure.
+
+### 11.6 Database Reliability
+
+Search history persistence failures are logged
+and monitored separately.
+
+A persistence failure does not invalidate otherwise
+successful document retrieval.
+
+If mandatory audit persistence becomes a business
+or compliance requirement, this behaviour must
+be reconsidered.
+
+### 11.7 Scalability
+
+The application is designed around stateless request
+processing and asynchronous external integrations.
+
+IHttpClientFactory manages HTTP client creation
+and underlying connection lifetimes.
+
+Dependency injection manages application component
+lifetimes.
+
+SQLite provides lightweight persistence for the
+assessment.
+
+A server-based database such as PostgreSQL or Azure
+SQL Database would be evaluated before deploying
+multiple application instances.
+
+### 11.8 Security Considerations
+
+- Validate and normalize incoming VIN values.
+- Use synthetic data during development and testing.
+- Avoid logging sensitive document content.
+- Externalize environment-specific configuration.
+- Do not commit credentials or secrets to Git.
+- Use HTTPS and appropriate authentication and
+  authorization in a production deployment.
+
+### 11.9 Future Enhancements
+
+Potential production enhancements include:
+
+- Circuit breaker policies.
+- Rate limiting.
+- Distributed caching where appropriate.
+- OpenTelemetry exporters.
+- Centralized monitoring and alerting.
+- Authentication and role-based authorization.
+- Containerized deployment.
+- Automated CI/CD pipelines.
+
+These enhancements are not required for the initial
+assessment implementation.
+
 
 ## 11. Scalability and Reliability
 
