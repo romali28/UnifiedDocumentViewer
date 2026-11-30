@@ -488,3 +488,10 @@ $RECYCLE.BIN/
 *.db-wal
 *.sqlite
 *.sqlite3
+
+# Automated testing
+**/TestResults/
+**/CoverageReport/
+*.trx
+*.coverage
+*.coveragexml

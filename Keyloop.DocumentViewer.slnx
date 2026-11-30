@@ -4,5 +4,9 @@
     <Project Path="src/Keyloop.DocumentViewer.Application/Keyloop.DocumentViewer.Application.csproj" />
     <Project Path="src/Keyloop.DocumentViewer.Domain/Keyloop.DocumentViewer.Domain.csproj" />
     <Project Path="src/Keyloop.DocumentViewer.Infrastructure/Keyloop.DocumentViewer.Infrastructure.csproj" />
+    <Project Path="src/Keyloop.DocumentViewer.MockApis/Keyloop.DocumentViewer.MockApis.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Keyloop.DocumentViewer.UnitTests/Keyloop.DocumentViewer.UnitTests.csproj" />
   </Folder>
 </Solution>

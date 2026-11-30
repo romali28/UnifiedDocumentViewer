@@ -1474,15 +1474,103 @@ Step 4.9 - REST API Integration and Debugging.
 
 ### Session 09 - Resilience and Reliability
 
-Planned activities:
+---
 
-- Review dependency injection lifetimes.
-- Implement eligible retry policies.
-- Configure retry delays.
-- Introduce jitter.
-- Review timeout behaviour.
-- Enforce overall execution budgets.
-- Verify cancellation handling.
+## Session 09 - Resilience and Reliability
+
+### Objective
+
+Improve external API reliability through configurable
+timeouts, retry policies and transient failure handling.
+
+### AI Assistance
+
+ChatGPT proposed a resilience pipeline using
+Microsoft.Extensions.Http.Resilience and Polly.
+
+The discussions covered:
+
+- Retry policy configuration.
+- Transient HTTP failures.
+- Exponential backoff.
+- Randomized jitter.
+- Per-attempt timeouts.
+- Overall HTTP pipeline timeouts.
+- Client cancellation.
+- Infrastructure exception translation.
+
+### Technical Decisions
+
+- Configure a maximum of one retry.
+- Use a three-second per-attempt timeout.
+- Use an eight-second total HTTP pipeline timeout
+  for each external source.
+- Retry eligible transient HTTP and network failures.
+- Respect Retry-After headers within the available budget.
+- Avoid retrying permanent client errors.
+- Avoid retrying client cancellation.
+- Use randomized jitter to distribute retry attempts.
+- Disable the default HttpClient timeout to avoid
+  conflicting timeout policies.
+- Translate Polly-specific timeout exceptions into
+  standard TimeoutException instances.
+- Keep the Application layer independent of Polly.
+- Preserve existing partial failure handling.
+
+### Architecture Review
+
+The resilience pipeline contains an outer total
+timeout, a retry strategy and an inner per-attempt
+timeout.
+
+Strategy ordering ensures that retries remain subject
+to an overall HTTP execution budget.
+
+### Trade-offs
+
+Retries improve resilience against temporary failures
+but can increase response latency and external load.
+
+Retry limits and timeout budgets help control this
+behaviour.
+
+The initial mock failure mode always returns an error,
+so successful recovery after an initial failure will
+require additional controlled testing.
+
+### Verification
+
+- Package installation: Pending confirmation.
+- Compilation: Pending confirmation.
+- Successful document retrieval: Pending.
+- Transient failure retry behaviour: Pending.
+- Retry exhaustion: Pending.
+- Per-attempt timeout: Pending.
+- Total pipeline timeout: Pending.
+- Client cancellation: Pending.
+- Partial result preservation: Pending.
+- Automated resilience testing: Pending.
+
+### Limitations
+
+The resilience timeout applies to the HTTP pipeline
+for each external source.
+
+It is not a strict end-to-end deadline for the complete
+controller operation, JSON processing and database
+persistence.
+
+Circuit breaker policies remain a potential future
+enhancement.
+
+### Outcome
+
+A configurable resilience implementation was prepared
+to improve external system reliability.
+
+Runtime and automated verification will determine
+whether the implementation satisfies the intended
+failure-handling behaviour.
 
 ### Session 10 - Observability
 
@@ -1494,18 +1582,101 @@ Planned activities:
 - Verify health monitoring.
 - Review sensitive information exposure.
 
-### Session 11 - Unit Testing
+---
 
-Planned activities:
+## Session 11 - Unit Testing Setup and VIN Validation
 
-- Create unit test project.
-- Configure xUnit.
-- Configure Moq where appropriate.
-- Test VIN validation.
-- Test document aggregation.
-- Test external failure handling.
-- Test cancellation.
-- Test concurrent execution.
+### Objective
+
+Establish an automated testing foundation and verify
+VIN format validation and normalization independently
+of external APIs and database infrastructure.
+
+### AI Assistance
+
+ChatGPT assisted with:
+
+- xUnit test project configuration.
+- Moq dependency configuration.
+- Coverlet code coverage configuration.
+- Test project structure.
+- Identification of validation edge cases.
+- Parameterized unit test implementation.
+- Test naming conventions.
+- Arrange, Act, Assert testing principles.
+
+### Technical Decisions
+
+- Create a dedicated .NET 10 unit test project.
+- Use xUnit for automated testing.
+- Use Moq for dependency mocking in subsequent tests.
+- Use Coverlet for code coverage measurement.
+- Reference Application and Domain projects.
+- Use Theory and InlineData for parameterized tests.
+- Test normalization independently of validation.
+- Preserve malformed internal characters.
+- Exclude generated test results from version control.
+
+### Test Coverage
+
+| Category | Test Cases |
+|---|---:|
+| Valid VIN formats | 7 |
+| Invalid VIN lengths | 4 |
+| Prohibited characters | 6 |
+| Invalid characters | 10 |
+| Null and whitespace | 6 |
+| VIN normalization | 5 |
+| Empty input normalization | 4 |
+| Malformed input preservation | 1 |
+| Total | 43 |
+
+### Engineering Review
+
+VIN normalization removes surrounding whitespace
+and converts input to uppercase.
+
+VIN validation checks the normalized value against
+the supported character set and required length.
+
+Internal invalid characters must not be silently
+removed because this could change the identifier.
+
+Parameterized testing reduces duplicated test logic
+while preserving independently executed test cases.
+
+### Verification
+
+- Unit test project creation: Completed.
+- Solution registration: Completed.
+- Application project reference: Completed.
+- Domain project reference: Completed.
+- Moq installation: Completed.
+- Coverlet installation: Completed.
+- Project build: Reported successful.
+- Expected VIN test cases: 43.
+- Passed tests: Pending execution.
+- Failed tests: Pending execution.
+- Code coverage: Pending measurement.
+
+### Limitations
+
+The current validator verifies VIN format only.
+
+Checksum verification, manufacturer identification
+and actual vehicle existence verification are
+outside the assessment scope.
+
+### Outcome
+
+The automated testing foundation was established.
+
+A comprehensive VIN validation test suite was
+prepared for local execution and verification.
+
+Document aggregation, concurrency, cancellation,
+external failures and persistence tests will be
+implemented in subsequent development sessions.
 
 ### Session 12 - Integration Testing
 
