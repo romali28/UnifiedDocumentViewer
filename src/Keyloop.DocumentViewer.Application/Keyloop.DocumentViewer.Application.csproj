@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Keyloop.DocumentViewer.Domain\Keyloop.DocumentViewer.Domain.csproj" />
+  </ItemGroup>
+
 </Project>
