@@ -8,51 +8,119 @@ The objective is to provide a single interface for retrieving
 vehicle-related documents from two independent dealership
 systems: the Sales System and the Service System.
 
-## 2. Problem Statement
+## Session 02 - System Design
 
-Dealership employees currently need to access multiple
-systems to retrieve documents associated with a vehicle.
+### Objective
 
-This creates unnecessary manual effort and makes document
-retrieval inefficient.
+Define the architecture, business requirements,
+database design and reliability strategy.
 
-The proposed solution provides a unified REST API that
-retrieves and consolidates documents using a Vehicle
-Identification Number (VIN).
+### AI Assistance
 
-## 3. Functional Requirements
+ChatGPT assisted with:
 
-- Accept and validate a VIN.
-- Retrieve documents from the Sales System API.
-- Retrieve documents from the Service System API.
-- Execute external API requests in parallel.
-- Consolidate documents into a single response.
-- Identify the source of each document.
-- Handle external system failures gracefully.
-- Persist search history.
-- Provide a documented REST API.
+- Functional requirement identification.
+- Architecture and sequence diagrams.
+- API contract design.
+- Database schema design.
+- Technology comparison.
+- Reliability and observability planning.
 
-## 4. Scope
+### Proposed Technical Decisions
 
-### In Scope
+- Use lightweight Clean Architecture.
+- Execute external API requests concurrently.
+- Persist search history in SQLite.
+- Return partial results for individual source failures.
+- Use dependency injection and interface abstractions.
+- Avoid unnecessary cloud infrastructure.
 
-- ASP.NET Core Web API using .NET 10.
-- Mock Sales and Service external APIs.
-- Concurrent asynchronous API requests.
-- Document aggregation.
-- VIN validation.
-- SQLite database persistence.
-- Error handling and structured logging.
-- Unit and integration testing.
-- OpenAPI documentation.
+### Trade-offs Identified
 
-### Out of Scope
+- Layered architecture adds project complexity.
+- Live external retrieval depends on source availability.
+- Retries may increase response latency.
+- SQLite has limitations for high-concurrency workloads.
+- Returning partial results requires explicit source
+  failure information.
 
-- Production frontend application.
-- User authentication and authorization.
-- Actual dealership system integration.
-- Document upload and editing.
-- Cloud deployment.
+### Verification Status
+
+The system design has been drafted.
+
+Implementation-level verification, automated testing
+and performance validation are pending.
+
+### Outcome
+
+The proposed system design provides a foundation
+for incremental application development.
+
+
+## Session 03 - Domain and Application Contracts
+
+### Objective
+Define core business entities and application interfaces.
+
+### AI Assistance
+ChatGPT suggested domain models, strongly typed enums,
+asynchronous interfaces and cancellation support.
+
+### Design Decisions
+- Keep Domain independent of external frameworks.
+- Use interfaces for external API communication.
+- Use a focused repository interface for persistence.
+- Propagate cancellation tokens.
+- Expose read-only document collections.
+
+### Verification
+Pending compilation and implementation review.
+
+### Outcome
+Established contracts for document retrieval
+and search history persistence.
+## Session 04 - Document Aggregation
+
+### Objective
+
+Implement concurrent document retrieval,
+aggregation and partial failure handling.
+
+### AI Assistance
+
+ChatGPT provided an initial implementation using
+Task.WhenAll, constructor dependency injection,
+LINQ, delegates and structured logging.
+
+### Technical Decisions
+
+- Initiate both external requests before awaiting.
+- Handle expected integration failures independently.
+- Preserve successful results during partial failures.
+- Map domain entities into response DTOs.
+- Sort documents by creation timestamp.
+- Propagate client cancellation.
+- Persist search history through a repository interface.
+
+### Verification
+
+Compilation: Pending confirmation.
+Unit testing: Pending.
+Integration testing: Pending.
+Concurrent execution verification: Pending.
+
+### Review Considerations
+
+- Ensure client cancellation is not treated as
+  an external API failure.
+- Verify both external requests execute concurrently.
+- Verify partial and complete failure outcomes.
+- Ensure sensitive identifiers are not logged.
+- Verify database failures are handled appropriately.
+
+### Outcome
+
+Initial document aggregation implementation drafted.
 
 ## 5. Assumptions
 
