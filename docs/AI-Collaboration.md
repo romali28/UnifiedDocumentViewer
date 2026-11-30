@@ -1,117 +1,154 @@
 # AI Collaboration Journal
 
-## Project
+## Project Information
 
-Keyloop Unified Document Viewer - Scenario D
+**Project:** Keyloop Unified Document Viewer
 
-## Objective
+**Scenario:** Scenario D - Unified Document Viewer
 
-Build a maintainable backend service that retrieves and
-consolidates vehicle-related documents from two independent
-dealership systems through a unified REST API.
+**Domain:** Operate
 
-The project demonstrates backend development, system design,
-asynchronous programming, external API integration,
-reliability engineering and AI-assisted software development.
+**Implementation:** Backend Service
 
-## AI Collaboration Strategy
+**Technology:** C#, ASP.NET Core Web API, .NET 10
+
+---
+
+## 1. Objective
+
+The objective of this project is to build a maintainable,
+reliable and testable backend application that retrieves
+and consolidates vehicle-related documents from two
+independent dealership systems.
+
+The application demonstrates:
+
+- Backend application development.
+- System design and architectural decision-making.
+- External REST API integration.
+- Asynchronous and concurrent programming.
+- Database persistence.
+- Failure handling and reliability.
+- Observability.
+- Automated testing.
+- AI-assisted software engineering.
+
+---
+
+## 2. AI Collaboration Strategy
 
 Generative AI is used as a development collaborator
 throughout the software development lifecycle.
 
-AI assistance includes:
+Rather than generating the entire application in a
+single interaction, the development process follows
+an incremental approach.
 
-- Requirement analysis
-- Architecture planning
-- Technology selection
-- Code generation
-- Code review
-- Debugging
-- Test case identification
-- Technical documentation
-- Identification of potential edge cases
+AI assistance is used for:
 
-The development approach is incremental. Each component
-is introduced separately to maintain visibility over
-architectural decisions and implementation changes.
+- Requirement analysis.
+- Architecture planning.
+- Technology selection.
+- Identifying architectural alternatives.
+- Code generation.
+- Technical concept explanation.
+- Code review.
+- Debugging.
+- Identifying potential edge cases.
+- Test case identification.
+- Technical documentation.
 
 AI-generated recommendations are treated as proposals
-rather than automatically accepted solutions.
+that require engineering review and verification.
 
-Compilation, code review, automated testing and
-integration testing form the verification process.
+The purpose of this approach is to maintain visibility
+over technical decisions and ensure that the final
+implementation remains understandable and maintainable.
 
-## AI Tools
+---
 
-### ChatGPT
+## 3. AI Tools
 
-Used for:
+### 3.1 ChatGPT
 
-- Understanding assessment requirements.
-- Comparing architectural alternatives.
-- Generating initial implementation proposals.
-- Explaining technical concepts.
+ChatGPT is used as the primary AI development
+collaborator for this assessment.
+
+Its contributions include:
+
+- Analysing assessment requirements.
+- Comparing implementation scenarios.
+- Designing the system architecture.
+- Generating initial code implementations.
+- Explaining C# and .NET concepts.
 - Identifying potential implementation risks.
+- Investigating application errors.
 - Preparing technical documentation.
-- Planning verification and testing activities.
+- Planning testing and verification activities.
 
-### GitHub Copilot
+### 3.2 GitHub Copilot
 
-Considered as an optional development and code review
-assistant.
+GitHub Copilot was considered as an optional
+coding and code review assistant.
 
-Actual usage will be documented if used during
-implementation.
+Actual usage will be documented if it is used
+during the remaining implementation stages.
 
-## Development Workflow
+---
 
-The AI-assisted development workflow consists of:
+## 4. Development Workflow
+
+The AI-assisted development process follows these steps:
 
 1. Understand the business requirement.
 2. Identify technical constraints and assumptions.
 3. Provide focused instructions to the AI.
-4. Review the proposed implementation.
-5. Evaluate architectural and business implications.
+4. Review the proposed technical approach.
+5. Evaluate architectural implications.
 6. Integrate the selected implementation.
-7. Compile and verify the changes.
-8. Document verification results.
-9. Commit validated changes using Git.
+7. Compile the application.
+8. Verify application behaviour.
+9. Investigate and correct identified issues.
+10. Document technical decisions and verification results.
+11. Commit validated changes using Git.
 
-This approach helps maintain technical ownership
-and makes implementation decisions traceable.
+This workflow supports incremental development
+and traceability of engineering decisions.
 
 ---
 
-## Session 01 - Requirement Analysis and Project Setup
+## 5. Session 01 - Requirement Analysis and Project Setup
 
 ### Objective
 
-Understand the assessment requirements and establish
-the initial project structure.
+Understand the Keyloop assessment requirements and
+establish the initial development environment.
 
 ### AI Assistance
 
-ChatGPT helped compare the four assessment scenarios
-and suggested a backend implementation for Scenario D.
+ChatGPT assisted with comparing the four available
+assessment scenarios:
 
-The discussions considered:
+- Unified Service Scheduler.
+- Intelligent Inventory Dashboard.
+- Sales Lead Management Tool.
+- Unified Document Viewer.
 
-- Business complexity.
-- Implementation scope.
-- Technical requirements.
-- External API integration.
-- Asynchronous programming.
-- Testability and maintainability.
+Scenario D was selected because it provides an
+opportunity to demonstrate backend development,
+concurrent API communication, external integrations
+and reliability engineering.
 
 ### Technical Decisions
 
-- Select Scenario D: Unified Document Viewer.
+- Select Scenario D.
 - Implement the backend service.
 - Use ASP.NET Core Web API.
 - Target .NET 10.
 - Use controller-based REST APIs.
-- Adopt a lightweight Clean Architecture approach.
+- Adopt lightweight Clean Architecture.
 - Use Git for version control.
+- Use GitHub for repository management.
 
 ### Project Structure
 
@@ -122,112 +159,132 @@ The initial solution contains:
 - Keyloop.DocumentViewer.Domain
 - Keyloop.DocumentViewer.Infrastructure
 
-The structure separates business logic, domain models,
-infrastructure implementations and presentation concerns.
+Each project has a clearly defined responsibility.
 
 ### Verification
 
+The following activities were confirmed during
+the initial setup:
+
 - Installed .NET SDK verified.
 - Installed Git version verified.
-- API project creation confirmed.
-- Domain, Application and Infrastructure project
-  creation confirmed.
+- Solution file created.
+- ASP.NET Core Web API project created.
+- Domain project created.
+- Application project created.
+- Infrastructure project created.
 - All four initial projects registered in the solution.
 
 ### Outcome
 
-The initial development environment and project
+The initial development environment and solution
 structure were established.
 
 ---
 
-## Session 02 - System Design
+## 6. Session 02 - System Design and Architecture
 
 ### Objective
 
-Define the architecture, business requirements,
-database design and reliability strategy.
+Define the business requirements, architecture,
+database strategy, API contracts and reliability
+considerations.
 
 ### AI Assistance
 
 ChatGPT assisted with:
 
 - Functional requirement identification.
-- Architecture and sequence diagrams.
+- Non-functional requirement identification.
+- Architecture diagrams.
+- Sequence diagrams.
 - API contract design.
 - Database schema design.
 - Technology comparison.
-- Reliability and observability planning.
-- Identification of ambiguous requirements.
+- Observability planning.
+- Reliability planning.
+- Identifying ambiguous requirements.
 
 ### Technical Decisions
 
 - Use lightweight Clean Architecture.
 - Execute external API requests concurrently.
+- Use Task.WhenAll for concurrent operations.
 - Persist search history using SQLite.
 - Keep external dealership systems as the source
   of truth for vehicle documents.
-- Return partial results for individual source failures.
-- Return HTTP 503 when both external systems fail.
+- Return partial results when one source fails.
+- Return HTTP 503 when both sources fail.
 - Use dependency injection and interface abstractions.
-- Avoid unnecessary cloud infrastructure.
+- Avoid unnecessary distributed infrastructure.
 
 ### Alternatives Considered
 
 - Single-project architecture.
-- Sequential external API calls.
+- Sequential external API requests.
 - SQL Server instead of SQLite.
 - Permanent local document storage.
 - Full frontend implementation.
 - Cloud deployment.
 
-The selected approach prioritizes the assessment
-requirements while keeping the implementation
-easy to execute and maintain.
-
 ### Trade-offs Identified
 
-- Layered architecture adds project complexity.
-- Live external retrieval depends on source availability.
-- Retries may increase response latency.
-- SQLite has limitations for high-concurrency workloads.
-- Partial results require explicit failure information.
+Clean Architecture introduces additional projects
+and interfaces compared with a single-project
+implementation.
+
+However, it improves separation of concerns
+and independent testing.
+
+Live document retrieval avoids stale local data
+but introduces dependency on external system
+availability.
+
+SQLite simplifies assessment execution but is
+less suitable for high-concurrency distributed
+deployments.
+
+Partial results improve availability but require
+clear identification of failed external systems.
 
 ### Verification
 
-- System design documented.
-- Architecture and responsibilities defined.
+- System design document prepared.
+- Architectural responsibilities defined.
+- Request flow documented.
+- Technology choices documented.
 - Business assumptions documented.
-- Implementation-level verification pending.
-- Performance validation pending.
+- Implementation-level validation remains incremental.
+- Performance validation remains pending.
 
 ### Outcome
 
-The system design provides a foundation for
+The system design established a foundation for
 incremental application development.
 
 ---
 
-## Session 03 - Domain and Application Contracts
+## 7. Session 03 - Domain Models and Application Contracts
 
 ### Objective
 
-Define core business entities, application interfaces,
-request and response models and VIN validation.
+Define the core business entities, application
+interfaces, DTOs and VIN validation rules.
 
 ### AI Assistance
 
-ChatGPT suggested:
+ChatGPT proposed:
 
 - Domain entities.
 - Strongly typed enumerations.
-- Asynchronous application interfaces.
+- Application interfaces.
+- Asynchronous method contracts.
 - Cancellation support.
 - Data transfer objects.
 - Source-specific operation outcomes.
 - VIN normalization and format validation.
 
-### Domain Models
+### Domain Components
 
 - VehicleDocument
 - SearchHistory
@@ -255,59 +312,58 @@ ChatGPT suggested:
 ### Technical Decisions
 
 - Keep Domain independent of external frameworks.
-- Use interfaces for external API communication.
+- Use interfaces for external system communication.
 - Use a focused repository interface for persistence.
-- Propagate cancellation tokens.
+- Propagate CancellationToken.
 - Expose read-only document collections.
-- Separate domain entities from API response contracts.
+- Separate domain entities from public API contracts.
 - Use required properties and init accessors.
-- Derive document counts from the returned collection.
+- Derive document count from the document collection.
 - Derive partial-result information from SearchStatus.
-- Normalize VIN values before processing.
-- Validate VIN format before calling external systems.
+- Validate VIN values before external communication.
 
 ### VIN Validation Rules
 
 - Exactly 17 characters.
-- English letters and numeric digits only.
+- English letters and numeric digits.
 - Exclude the letters I, O and Q.
 - Remove leading and trailing whitespace.
 - Convert lowercase input to uppercase.
-- Reject null or empty values.
+- Reject null and empty input.
 
 VIN checksum validation and manufacturer verification
 are outside the current assessment scope.
 
-### Review Considerations
+### Technical Review Considerations
 
 - Required properties do not replace business validation.
 - IReadOnlyList does not guarantee complete immutability.
-- External API failures must remain distinguishable
-  from successful empty responses.
-- Raw external error messages must not be exposed
-  to API consumers.
+- DTOs should expose only required information.
+- External errors should not expose sensitive details.
+- Empty successful responses must remain distinguishable
+  from failed external operations.
 
 ### Verification
 
-- Compilation: To be confirmed from local build results.
-- VIN validation unit tests: Pending.
+- Domain and Application implementation completed
+  according to development progress.
+- Automated VIN validation tests: Pending.
 - DTO serialization verification: Pending.
-- Interface implementation testing: Pending.
+- Automated contract verification: Pending.
 
 ### Outcome
 
-Core business models and application contracts
-were prepared for document retrieval, aggregation
-and search history persistence.
+Core business models and application contracts were
+established for document retrieval and aggregation.
 
 ---
 
-## Session 04 - Document Aggregation
+## 8. Session 04 - Document Aggregation Service
 
 ### Objective
 
-Implement concurrent document retrieval, aggregation,
-source identification and partial failure handling.
+Implement concurrent document retrieval, document
+aggregation and independent external failure handling.
 
 ### AI Assistance
 
@@ -316,8 +372,10 @@ ChatGPT provided an initial implementation using:
 - Constructor dependency injection.
 - Task.WhenAll.
 - Async and await.
-- Delegates and lambda expressions.
+- Delegates.
+- Lambda expressions.
 - LINQ.
+- Switch expressions.
 - Exception filters.
 - Structured logging.
 - Stopwatch-based duration measurement.
@@ -330,20 +388,31 @@ ChatGPT provided an initial implementation using:
 - Preserve successful documents during partial failures.
 - Identify failed external sources.
 - Map domain entities into response DTOs.
-- Sort documents by creation timestamp, newest first.
-- Use source and document identifier as secondary
-  sorting criteria.
+- Sort documents by creation timestamp.
+- Display newest documents first.
+- Apply source and document ID as secondary sorting.
 - Propagate client cancellation.
 - Persist search history through a repository interface.
 - Log persistence failures without discarding
   successfully retrieved documents.
 
-### Failure Handling
+### Concurrent Execution
+
+The aggregation service initiates Sales and Service
+operations independently before awaiting their
+combined completion.
+
+This avoids unnecessary sequential waiting.
+
+Task.Run is not required because HTTP communication
+is asynchronous I/O.
+
+### Failure Handling Strategy
 
 The aggregation service distinguishes:
 
-- Successful retrieval from both systems.
-- Successful retrieval from one system.
+- Successful retrieval from both external systems.
+- Successful retrieval from one external system.
 - Failure of both external systems.
 - Client cancellation.
 - Unexpected application failures.
@@ -353,58 +422,60 @@ Expected integration failures include:
 - HttpRequestException.
 - TimeoutException.
 - JsonException.
-- External operation cancellation caused by a timeout.
+- External operation cancellation caused by timeout.
 
-Client-request cancellation is propagated instead of
-being treated as an ordinary external API failure.
+Client-request cancellation is propagated rather
+than incorrectly classified as a source failure.
 
 Unexpected programming errors are not silently
 converted into partial results.
 
 ### Performance Considerations
 
-Concurrent asynchronous execution reduces waiting
-time compared with sequential external requests.
+The aggregation service measures:
 
-Task.Run is not required for asynchronous HTTP operations.
+- Sales API operation duration.
+- Service API operation duration.
+- Overall document search duration.
 
-The implementation measures individual source operation
-durations and overall search duration.
+SearchHistory.DurationMs records the duration
+before the database write.
 
-The duration stored in search history excludes the
-database write itself, while the final application
-log includes the persistence operation.
+The final application completion log includes
+the persistence operation.
 
-### Review Considerations
+This distinction helps separate retrieval performance
+from database write overhead.
 
-- Verify that both external requests start before
-  either operation is awaited to completion.
-- Verify partial and complete failure outcomes.
+### Verification Considerations
+
+- Confirm both external operations start independently.
+- Verify successful aggregation.
+- Verify partial failure handling.
+- Verify complete external failure handling.
 - Verify successful empty responses.
+- Verify source information.
+- Verify document sorting.
 - Verify cancellation propagation.
-- Verify that source information is assigned correctly.
-- Verify database failure handling.
-- Avoid exposing sensitive identifiers in logs.
+- Verify persistence failure handling.
 
 ### Verification
 
-- Compilation: To be confirmed from local build results.
-- Unit testing: Pending.
-- Integration testing: Pending.
+- Aggregation implementation completed according
+  to development progress.
+- Automated business logic tests: Pending.
 - Concurrent execution verification: Pending.
-- Search history persistence verification: Pending.
+- Integration testing: Pending.
+- Performance measurement: Pending.
 
 ### Outcome
 
-The initial aggregation service implementation
-was prepared.
-
-Actual external HTTP integration and database
-integration will be completed in subsequent stages.
+The document aggregation service established the
+core business processing of the application.
 
 ---
 
-## Session 05 - Mock External APIs
+## 9. Session 05 - Mock External APIs
 
 ### Objective
 
@@ -418,8 +489,8 @@ ChatGPT proposed:
 - A separate ASP.NET Core mock API project.
 - Independent external document contracts.
 - Synthetic vehicle document data.
-- Separate Sales and Service controllers.
-- Configurable response simulation modes.
+- Separate controller endpoints.
+- Configurable failure simulation.
 - Asynchronous response delays.
 
 ### Project
@@ -435,254 +506,1088 @@ Keyloop.DocumentViewer.MockApis
 
 ### Technical Decisions
 
-- Host both logical external APIs in one mock application.
-- Keep the mock project independent of the main
-  application's Domain and Application projects.
-- Use separate endpoints for Sales and Service.
-- Return synthetic document metadata.
-- Use Task.Delay instead of Thread.Sleep.
-- Propagate cancellation tokens.
-- Support success, empty, failure and timeout modes.
+- Host both logical external systems in one mock
+  ASP.NET Core application.
+- Keep mock system contracts independent of the
+  main application's Domain and Application projects.
+- Provide separate Sales and Service endpoints.
+- Use synthetic document metadata.
+- Use Task.Delay rather than Thread.Sleep.
+- Support request cancellation.
+- Provide configurable simulation modes.
 
 ### Mock API Endpoints
 
-Sales:
+Sales System:
 
 GET /api/sales/documents/{vin}
 
-Service:
+Service System:
 
 GET /api/service/documents/{vin}
 
-The simulation mode is controlled through an
-optional query parameter.
+Local base address:
 
-Supported values:
+http://localhost:5101
 
-- success
-- empty
-- failure
-- timeout
+### Simulation Modes
 
-### Sample Vehicle
+| Mode | Behaviour |
+|---|---|
+| success | Return matching documents |
+| empty | Return an empty collection |
+| failure | Return HTTP 503 |
+| timeout | Delay the response by 10 seconds |
 
-VIN: 1HGCM82633A004352
+### Synthetic Test Data
+
+Sample VIN:
+
+1HGCM82633A004352
 
 Sales documents:
 
-- Purchase Invoice
-- Sales Agreement
-- Delivery Receipt
+- Purchase Invoice.
+- Sales Agreement.
+- Delivery Receipt.
 
 Service documents:
 
-- Service History
-- Repair Invoice
-- Maintenance Report
+- Service History.
+- Repair Invoice.
+- Maintenance Report.
 
-All document records are synthetic test data.
+All records are synthetic and do not represent
+actual customer or dealership information.
 
 ### Simulated Response Durations
 
 - Sales API: 800 milliseconds.
 - Service API: 1200 milliseconds.
-- Timeout mode: 10-second delay.
+- Timeout simulation: 10 seconds.
 
-The theoretical sequential waiting time is
-approximately 2000 milliseconds.
+Sequential external waiting time:
 
-The theoretical concurrent waiting time is
-approximately 1200 milliseconds.
+800 + 1200 = 2000 milliseconds.
 
-Actual execution duration includes additional HTTP,
-application processing and persistence overhead.
+Concurrent external waiting time:
 
-These values represent simulated delays and theoretical
-expectations, not measured performance results.
+max(800, 1200) = 1200 milliseconds.
+
+The theoretical waiting-time reduction is 40%.
+
+These figures are based on configured simulation
+delays and are not measured performance results.
+
+Actual response times include network,
+application and database overhead.
 
 ### Trade-offs
 
-Hosting both logical external systems in one process
-simplifies local development and assessment execution.
+Hosting both external systems in one mock application
+simplifies local execution and assessment review.
 
-However, it does not provide independent process-level
-failure isolation or independent deployment.
-
-Separate external hosts can be introduced in a
-production-oriented implementation.
+However, this approach does not provide independent
+deployment, scaling or process-level failure isolation.
 
 ### Verification
 
-- Mock project compilation: Pending confirmation.
-- Sales endpoint verification: Pending.
-- Service endpoint verification: Pending.
-- Empty response verification: Pending.
-- Failure simulation verification: Pending.
-- Timeout simulation verification: Pending.
-- Unknown VIN verification: Pending.
-- Concurrent HTTP integration verification: Pending.
-
-Verification results will be updated after the
-application has been executed locally.
+- Mock API implementation completed according
+  to development progress.
+- Individual endpoint test evidence: To be recorded.
+- Failure simulation test evidence: To be recorded.
+- Timeout simulation test evidence: To be recorded.
+- Automated integration testing: Pending.
 
 ### Outcome
 
-HTTP-based external system simulators were designed
-and implementation code was prepared.
-
-These simulators provide a foundation for testing
-actual HTTP communication and failure handling.
+HTTP-based dealership system simulators were
+established for external integration testing.
 
 ---
 
-## AI-Assisted Design Decisions
-
-| Decision | Selected Approach | Reason |
-|---|---|---|
-| Backend framework | ASP.NET Core | REST API and asynchronous support |
-| Architecture | Clean Architecture | Separation and testability |
-| Database | SQLite | Simplified local setup |
-| Persistence | Search history | Avoid unnecessary document duplication |
-| API execution | Task.WhenAll | Concurrent document retrieval |
-| Error handling | Independent source outcomes | Preserve partial results |
-| Validation | Static VIN validator | Simple and deterministic |
-| External integration | HTTP-based mock APIs | Realistic integration testing |
-| Logging | ILogger | Structured diagnostic information |
-| Deployment | Local development | Simplified assessment execution |
-
-## Verification and Quality Assurance Strategy
-
-The final implementation will be evaluated through:
-
-- Successful solution compilation.
-- Application startup verification.
-- Automated unit tests.
-- Automated integration tests.
-- API contract verification.
-- VIN validation tests.
-- Concurrent execution tests.
-- Partial failure tests.
-- Total failure tests.
-- Cancellation tests.
-- Database persistence tests.
-- Logging and observability review.
-- Source code review.
-
-Verification results must reflect actual execution.
-
-A proposed test case or generated implementation
-does not constitute a successful test result.
-
-## Engineering Ownership
-
-AI provides development assistance, architectural
-recommendations and implementation proposals.
-
-Technical ownership remains with the developer.
-
-The final solution should be understandable,
-maintainable and explainable without relying on
-the AI tool during the assessment discussion.
-
-Generated code must be reviewed against the original
-requirements and validated before final submission.
-
-## Future Collaboration Sessions
-
-Planned development sessions include:
-
-## Session 06 - Infrastructure HTTP Clients
+## 10. Session 06 - Infrastructure HTTP Clients
 
 ### Objective
 
-Implement HTTP-based communication with the Sales
-and Service dealership systems.
+Implement HTTP-based communication with the
+Sales and Service dealership systems.
 
 ### AI Assistance
 
-ChatGPT proposed typed HTTP clients, strongly typed
-configuration, JSON deserialization, external data
-validation and dependency injection registration.
+ChatGPT proposed:
+
+- Typed HTTP clients.
+- IHttpClientFactory registration.
+- Strongly typed configuration.
+- Options Pattern.
+- JSON deserialization.
+- External document validation.
+- External-to-domain model mapping.
+- Configurable request timeouts.
+- Startup configuration validation.
+
+### Components
+
+- SalesApiClient
+- ServiceApiClient
+- ExternalApiSettings
+- ExternalApiOptions
+- ExternalDocumentResponse
+- DependencyInjection
 
 ### Technical Decisions
 
 - Use IHttpClientFactory for HTTP client management.
-- Create independent Sales and Service API clients.
-- Externalize endpoint URLs and timeout settings.
-- Use the Options Pattern for configuration binding.
-- Validate external API configuration during startup.
-- Propagate cancellation tokens.
-- Validate external document data before mapping.
-- Assign document sources internally.
-- Distinguish invalid responses from valid empty results.
-- Avoid default HTTP client logs containing vehicle
-  identifiers.
+- Create independent typed HTTP client implementations.
+- Externalize endpoint URLs.
+- Externalize request timeout settings.
+- Externalize mock simulation modes.
+- Validate configuration during application startup.
+- Propagate CancellationToken.
+- Validate unsuccessful HTTP responses using
+  EnsureSuccessStatusCode.
+- Deserialize external JSON responses into
+  infrastructure-specific models.
+- Validate external document identifiers and names.
+- Verify that returned documents match the
+  requested VIN.
+- Assign document source information internally.
+- Distinguish invalid responses from successful
+  empty collections.
+- Remove default typed HTTP client logging to
+  reduce exposure of VIN values in request URLs.
 
-### Review Considerations
+### External Configuration
 
-- Verify successful HTTP responses are deserialized.
-- Verify external document data is mapped correctly.
-- Verify source information is assigned correctly.
-- Verify unexpected VIN values are rejected.
-- Verify unsuccessful HTTP responses are handled.
-- Verify request timeouts and cancellation.
-- Verify configuration validation during startup.
-- Review framework logging for VIN exposure.
+The application uses an ExternalApis configuration
+section containing separate configuration for
+Sales and Service.
 
-### Trade-offs
+Each source defines:
 
-Separate typed HTTP clients support independent
-external integrations but currently contain some
-duplicated retrieval and mapping logic.
+- BaseUrl.
+- TimeoutSeconds.
+- Mode.
 
-Shared behaviour may be extracted if the external
-integration requirements grow.
+The initial request timeout is three seconds.
 
-The initial timeout implementation uses
-HttpClient.Timeout.
+### Technical Review
 
-Retry policies and the overall search execution
-budget remain pending.
+IHttpClientFactory manages underlying HTTP handlers
+and connection lifetimes.
+
+The application does not create a new independent
+HttpClient connection pool for each request.
+
+Typed clients encapsulate source-specific
+integration behaviour.
+
+Separate client implementations currently contain
+some duplicated retrieval and mapping logic.
+
+This duplication is accepted initially because
+actual external systems may evolve independently.
+
+Shared behaviour can be extracted if appropriate.
+
+### Security Considerations
+
+Request URLs contain vehicle identifiers.
+
+Default HTTP client logging is removed to reduce
+unnecessary exposure of VIN values.
+
+Additional framework logging and tracing output
+must be reviewed before production deployment.
 
 ### Verification
 
-- Compilation: Pending confirmation.
-- HTTP client integration: Pending.
-- Timeout verification: Pending.
-- Configuration validation: Pending.
-- Automated testing: Pending.
+Step 4.7 was reported as completed.
+
+- HTTP client implementation: Completed.
+- External configuration: Completed.
+- Dependency registration extension: Completed.
+- Build completion: Reported.
+- Automated HTTP client tests: Pending.
+- End-to-end timeout verification: Pending.
+- Retry implementation: Pending.
 
 ### Outcome
 
-Typed external HTTP client implementations and
-configuration were prepared for integration with
-the document aggregation service.
+Typed HTTP client implementations were established
+for communication with the mock dealership systems.
 
+---
 
-- Session 07: SQLite and EF Core integration.
-- Session 08: REST API and dependency injection.
-- Session 09: Resilience and observability.
-- Session 10: Unit testing.
-- Session 11: Integration testing and performance validation.
-- Session 12: Final code review and documentation.
+## 11. Session 07 - SQLite and Entity Framework Core
 
-Each completed session will document:
+### Objective
 
-- Objective.
-- AI assistance.
-- Technical decisions.
-- Alternatives considered.
-- Corrections or improvements.
-- Verification results.
-- Final outcome.
+Implement persistent search history storage using
+SQLite and Entity Framework Core.
 
-## Final Assessment Status
+### AI Assistance
 
-The project is currently in incremental development.
+ChatGPT proposed:
 
-Full application integration, automated testing,
-performance verification and final submission
-preparation are pending.
+- Database integration structure.
+- AppDbContext implementation.
+- Entity configuration.
+- Repository implementation.
+- Dependency injection registration.
+- Database constraints.
+- Index configuration.
+- EF Core migration commands.
+- Database file exclusion from version control.
 
-This journal will be updated as implementation
-and verification progress.
+### Components
+
+- AppDbContext
+- SearchHistoryConfiguration
+- SearchHistoryRepository
+- DependencyInjection
+- InitialCreate migration
+- AppDbContextModelSnapshot
+
+### Technical Decisions
+
+- Use SQLite for lightweight persistent storage.
+- Use Entity Framework Core for database access.
+- Keep persistence configuration in Infrastructure.
+- Use Fluent API instead of persistence-specific
+  annotations in Domain entities.
+- Persist SearchHistory rather than external documents.
+- Use a focused repository interface.
+- Configure a primary key using Guid.
+- Use application-generated search identifiers.
+- Create an index on VIN.
+- Configure database-level check constraints.
+- Store SearchStatus as an integer.
+- Register DbContext and the repository as scoped.
+- Use migrations for database schema management.
+- Resolve database paths against the API content root.
+- Commit migration files and the model snapshot.
+- Exclude generated database files from Git.
+
+### Database Schema
+
+Table: SearchHistories
+
+| Column | Purpose |
+|---|---|
+| Id | Unique search identifier |
+| Vin | Normalized vehicle identifier |
+| SearchedAt | Search initiation timestamp |
+| TotalDocuments | Number of retrieved documents |
+| Status | Search outcome |
+| SalesSucceeded | Sales System outcome |
+| ServiceSucceeded | Service System outcome |
+| DurationMs | Retrieval duration before persistence |
+
+### Database Constraints
+
+The proposed database configuration includes:
+
+- VIN length equals 17 characters.
+- TotalDocuments must be non-negative.
+- DurationMs must be non-negative.
+- SearchStatus must contain a supported value.
+- Required properties must not be null.
+
+Application-level validation remains responsible
+for checking permitted VIN characters.
+
+### Persistence Strategy
+
+External systems remain the source of truth for
+vehicle documents.
+
+The local database stores search history for
+diagnostics, auditing and performance analysis.
+
+This avoids unnecessary duplication of external
+document metadata.
+
+### Dependency Lifetime Considerations
+
+AppDbContext and SearchHistoryRepository use
+scoped dependency injection lifetimes.
+
+DbContext is not thread-safe.
+
+Concurrent external HTTP requests complete before
+search history persistence is attempted.
+
+The implementation therefore avoids parallel
+operations on the same DbContext instance.
+
+### Database Failure Handling
+
+Search history persistence failures are logged.
+
+A persistence failure does not invalidate
+otherwise successfully retrieved documents.
+
+This is appropriate because search history is
+supporting information rather than a mandatory
+compliance audit in the current assessment scope.
+
+### Migration Strategy
+
+The database schema is managed through
+Entity Framework Core migrations.
+
+Migration files are included in version control
+so that assessment reviewers can recreate the
+database locally.
+
+Generated SQLite database files are excluded
+from version control.
+
+### Trade-offs
+
+SQLite simplifies local setup but is less suitable
+for high-concurrency distributed deployments.
+
+A server-based database such as PostgreSQL or
+Azure SQL Database could be evaluated for
+production workloads.
+
+### Verification
+
+Step 4.8 was reported as completed.
+
+- Database integration implementation: Completed.
+- EF Core migration creation: Reported completed.
+- SQLite database creation: Reported completed.
+- Schema verification: Reported completed.
+- Automated repository testing: Pending.
+- Search history persistence through REST requests:
+  Pending confirmation.
+- Database failure behaviour: Pending verification.
+
+### Outcome
+
+The persistence components and database migration
+workflow were established.
+
+End-to-end persistence remains subject to
+successful application integration.
+
+---
+
+## 12. Session 08 - REST API Controller and Integration
+
+### Objective
+
+Expose the unified document search operation through
+a REST API and connect Application, Infrastructure
+and persistence components.
+
+### AI Assistance
+
+ChatGPT proposed:
+
+- REST API controller implementation.
+- Controller routing.
+- Input validation.
+- HTTP response status mapping.
+- Dependency injection configuration.
+- JSON serialization.
+- ProblemDetails responses.
+- Basic health monitoring.
+- OpenAPI configuration.
+- HTTP request examples.
+- Application integration workflow.
+
+### Components
+
+- VehicleDocumentsController
+- Program.cs
+- Keyloop.DocumentViewer.Api.http
+
+### API Endpoint
+
+GET /api/vehicles/{vin}/documents
+
+The controller receives a VIN, validates the input,
+creates a DocumentSearchRequest and delegates
+business processing to IDocumentAggregationService.
+
+### Technical Decisions
+
+- Use controller-based REST endpoints.
+- Keep HTTP responsibilities inside the controller.
+- Keep document aggregation inside Application.
+- Validate VIN before external communication.
+- Return HTTP 200 for successful retrieval.
+- Return HTTP 200 for explicitly identified
+  partial results.
+- Return HTTP 400 for invalid VIN values.
+- Return HTTP 503 when both external systems fail.
+- Use ProblemDetails for standardized error responses.
+- Use exception handling middleware for unexpected
+  application failures.
+- Serialize source and status enumerations as strings.
+- Register the aggregation service as scoped.
+- Register infrastructure dependencies at startup.
+- Expose OpenAPI documentation in Development.
+- Provide a basic health endpoint.
+- Expose Program for future WebApplicationFactory tests.
+- Provide an HTTP test harness.
+
+### HTTP Response Mapping
+
+| Search Outcome | HTTP Status |
+|---|---|
+| Success | 200 OK |
+| PartialSuccess | 200 OK |
+| Failed | 503 Service Unavailable |
+| Invalid VIN | 400 Bad Request |
+| Unexpected error | 500 Internal Server Error |
+
+### Local Application Configuration
+
+Main API:
+
+http://localhost:5100
+
+Mock external systems:
+
+http://localhost:5101
+
+Health endpoint:
+
+GET /health
+
+OpenAPI endpoint:
+
+GET /openapi/v1.json
+
+OpenAPI is available in the development environment.
+
+The health endpoint provides basic application
+availability information and does not currently
+verify external dependencies.
+
+### Integration Review Considerations
+
+- Verify that dependency injection resolves
+  all required services.
+- Verify JSON response contracts.
+- Verify source identification.
+- Verify VIN validation.
+- Verify complete document retrieval.
+- Verify successful empty responses.
+- Verify partial failure handling.
+- Verify total external failure handling.
+- Verify database persistence independently
+  of successful HTTP responses.
+- Verify concurrent execution.
+- Verify unexpected error handling.
+- Avoid exposing sensitive exception details.
+
+---
+
+### 12.1 Debugging and Refinement
+
+#### Issue 01 - Dependency Injection Resolution Failure
+
+During initial REST API integration, the application
+encountered an InvalidOperationException when a
+document search request was submitted.
+
+#### Observed Error
+
+Unable to resolve service for type:
+
+Keyloop.DocumentViewer.Application.Interfaces.
+IDocumentAggregationService
+
+while attempting to activate:
+
+Keyloop.DocumentViewer.Api.Controllers.
+VehicleDocumentsController
+
+#### Observed Behaviour
+
+The main API received the HTTP request but failed
+while attempting to instantiate the controller.
+
+The controller action could not execute because
+its required constructor dependency could not
+be resolved.
+
+An ASP.NET Core developer exception page was
+displayed in the browser.
+
+The error was captured in a screenshot during
+local application execution.
+
+#### AI Assistance
+
+The error screenshot was provided to ChatGPT
+for investigation.
+
+AI identified the failure as a dependency injection
+resolution problem rather than an external API,
+database or document aggregation error.
+
+The proposed investigation focused on Program.cs
+and the application's service registration.
+
+#### Confirmed Problem
+
+IDocumentAggregationService was unavailable in
+the running application's dependency injection
+container when the controller was activated.
+
+#### Potential Root Causes
+
+The following possibilities were identified:
+
+- The aggregation service registration was missing.
+- Program.cs changes were not saved.
+- The application was running an earlier build.
+- The incorrect startup configuration was active.
+
+The exact source-code cause requires confirmation
+from the local implementation.
+
+#### Proposed Corrective Action
+
+Ensure the following registration exists in the
+main API Program.cs:
+
+```csharp
+builder.Services.AddScoped<
+    IDocumentAggregationService,
+    DocumentAggregationService>();
+```
+
+The registration must occur before:
+
+```csharp
+var app = builder.Build();
+```
+
+Ensure the required Application namespaces
+are imported:
+
+```csharp
+using Keyloop.DocumentViewer.Application.Interfaces;
+using Keyloop.DocumentViewer.Application.Services;
+```
+
+The infrastructure registration must also be
+configured before the application is built:
+
+```csharp
+builder.Services.AddInfrastructure(
+    builder.Configuration,
+    builder.Environment.ContentRootPath);
+```
+
+#### Verification Procedure
+
+1. Review the main API Program.cs.
+2. Confirm the application service registration.
+3. Confirm infrastructure service registration.
+4. Save the source files.
+5. Stop the running main API.
+6. Rebuild the solution.
+7. Restart the main API.
+8. Ensure the mock API remains available.
+9. Execute the unified VIN search endpoint.
+10. Verify that the controller can be activated.
+11. Verify the consolidated document response.
+12. Inspect SQLite search history.
+13. Review application logs for additional errors.
+
+#### Expected Result
+
+The application should resolve
+IDocumentAggregationService successfully.
+
+The controller should delegate document retrieval
+to DocumentAggregationService.
+
+For the sample VIN, when both external systems
+are operating successfully, the API should return:
+
+- HTTP 200 OK.
+- SearchStatus.Success.
+- Six consolidated documents.
+- Three Sales documents.
+- Three Service documents.
+- No failed sources.
+
+#### Verification Status
+
+- Dependency injection exception: Observed.
+- AI-assisted investigation: Completed.
+- Corrective implementation proposed.
+- Successful rebuild: Pending confirmation.
+- Successful application restart: Pending confirmation.
+- Successful document retrieval: Pending confirmation.
+- Database persistence after correction:
+  Pending confirmation.
+
+The issue will only be marked as resolved after
+successful local execution.
+
+#### Learning
+
+Defining an interface and creating its concrete
+implementation does not automatically register
+that implementation with the dependency injection
+container.
+
+ASP.NET Core requires an appropriate service
+registration to resolve constructor dependencies.
+
+A solution may compile successfully but still
+fail at runtime if service registrations are
+missing or incorrect.
+
+This demonstrates the difference between
+compile-time verification and runtime
+integration verification.
+
+#### Dependency Lifetime Review
+
+DocumentAggregationService is registered as scoped
+because it depends on a scoped repository and DbContext.
+
+Registering it as a singleton could introduce an
+invalid dependency lifetime relationship.
+
+Scoped registration keeps the application service
+and persistence dependencies within the same
+request scope.
+
+#### Preventive Improvements
+
+Potential preventive improvements include:
+
+- Validate dependency injection configuration
+  during application startup.
+- Include application startup integration tests.
+- Include a test that resolves the aggregation service.
+- Verify all controller dependencies.
+- Run an end-to-end smoke test after changes
+  to dependency registration.
+
+These improvements will be evaluated during
+automated testing.
+
+---
+
+### 12.2 REST API Verification Status
+
+| Verification Activity | Status |
+|---|---|
+| Controller implementation | Prepared |
+| Application registration | Correction proposed |
+| Main API startup | Application reached request handling |
+| Mock API startup | Pending current confirmation |
+| Controller dependency resolution | Failure observed |
+| Successful document retrieval | Pending confirmation |
+| Lowercase VIN normalization | Pending end-to-end verification |
+| Invalid VIN response | Pending verification |
+| Successful empty response | Pending verification |
+| Partial failure handling | Pending verification |
+| Total failure handling | Pending verification |
+| Timeout handling | Pending verification |
+| SQLite search history | Pending end-to-end verification |
+| Concurrent HTTP execution | Pending verification |
+| Automated unit testing | Pending |
+| Automated integration testing | Pending |
+
+### Outcome
+
+The REST API integration established the application
+entry point and HTTP contract.
+
+Initial runtime execution identified a dependency
+injection configuration problem.
+
+AI assistance was used to investigate the error
+and propose a targeted correction.
+
+Further execution is required to confirm the
+correction and validate the complete request flow.
+
+---
+
+## 13. AI-Assisted Technical Decision Summary
+
+| Area | Selected Approach | Reason |
+|---|---|---|
+| Framework | ASP.NET Core Web API | REST APIs and asynchronous development |
+| Runtime | .NET 10 | Modern development platform |
+| Architecture | Clean Architecture | Separation and maintainability |
+| Domain models | Strongly typed entities | Clear business representation |
+| Public contracts | DTOs | Independent API contracts |
+| VIN validation | Static validator | Simple and deterministic validation |
+| API concurrency | Task.WhenAll | Reduce external waiting time |
+| External communication | Typed HTTP clients | Independent source integrations |
+| HTTP management | IHttpClientFactory | Handler lifetime management |
+| Configuration | Options Pattern | Strongly typed settings |
+| Persistence | SQLite | Simplified local execution |
+| ORM | Entity Framework Core | Entity mapping and migrations |
+| Repository | Focused interface | Dependency inversion and testability |
+| Error handling | Independent source outcomes | Preserve available documents |
+| Logging | ILogger | Structured diagnostic information |
+| Health monitoring | Basic health endpoint | Application availability |
+| Documentation | OpenAPI | Clear REST API contracts |
+| Version control | Git and GitHub | Traceable development history |
+| Deployment | Local execution | Simplified assessment review |
+
+---
+
+## 14. AI Output Review and Verification Strategy
+
+AI-generated code must be evaluated for:
+
+### Correctness
+
+- Does the implementation satisfy the business
+  requirement?
+- Does the implementation handle expected edge cases?
+- Are response contracts consistent?
+
+### Architecture
+
+- Does the implementation respect project boundaries?
+- Are responsibilities assigned to appropriate layers?
+- Are dependencies correctly registered?
+
+### Reliability
+
+- Are external failures handled independently?
+- Is client cancellation propagated?
+- Are timeouts configured appropriately?
+- Are unexpected errors handled correctly?
+
+### Performance
+
+- Are external requests executed concurrently?
+- Are unnecessary blocking operations avoided?
+- Are database operations appropriately scoped?
+- Are performance assumptions verified?
+
+### Security
+
+- Are inputs validated?
+- Are sensitive identifiers protected?
+- Are internal exception details excluded from
+  public responses?
+- Are secrets excluded from version control?
+
+### Maintainability
+
+- Is the implementation understandable?
+- Are naming conventions consistent?
+- Is unnecessary duplication avoided?
+- Can individual components be independently tested?
+
+### Testability
+
+- Can external dependencies be replaced with mocks?
+- Can the Application layer be tested independently?
+- Can the complete API be hosted for integration tests?
+
+---
+
+## 15. Planned Automated Testing
+
+### Unit Testing
+
+Planned unit test coverage includes:
+
+- Valid VIN.
+- Invalid VIN length.
+- Invalid VIN characters.
+- Null VIN.
+- Empty VIN.
+- VIN normalization.
+- Successful document aggregation.
+- Partial external failure.
+- Total external failure.
+- Successful empty collections.
+- Document source identification.
+- Duplicate identifiers across different sources.
+- Document sorting.
+- Cancellation propagation.
+- Search history creation.
+- Database failure tolerance.
+- Unexpected exception propagation.
+- Concurrent external operation execution.
+
+### Integration Testing
+
+Planned integration test coverage includes:
+
+- Application startup.
+- Dependency injection resolution.
+- REST API routing.
+- HTTP status mapping.
+- JSON response serialization.
+- External HTTP communication.
+- SQLite persistence.
+- Configuration validation.
+- External timeout handling.
+- Health endpoint.
+- OpenAPI availability.
+
+### Performance Verification
+
+The performance verification process will compare:
+
+- Individual source response durations.
+- Concurrent external retrieval duration.
+- Overall document search duration.
+- Search history persistence overhead.
+
+Theoretical performance estimates will remain
+separate from measured results.
+
+---
+
+## 16. Challenges and Lessons Learned
+
+### Architectural Complexity
+
+A layered architecture provides clear boundaries
+but introduces additional projects and interfaces.
+
+The implementation should remain proportional
+to the size of the assessment.
+
+### Asynchronous Programming
+
+Asynchronous programming does not automatically
+mean concurrent execution.
+
+Multiple asynchronous operations must be initiated
+before awaiting their combined completion to
+avoid unnecessary sequential waiting.
+
+### External Failure Handling
+
+External system failures should be handled
+independently when the business operation can
+still provide useful partial results.
+
+### Database Persistence
+
+A successful HTTP response does not necessarily
+prove database persistence succeeded.
+
+Database behaviour must be verified independently.
+
+### Dependency Injection
+
+Successful compilation does not guarantee that
+runtime dependency resolution will succeed.
+
+Application startup and controller activation
+must be included in the verification strategy.
+
+### AI-Assisted Development
+
+AI can accelerate implementation and identify
+potential architectural considerations.
+
+However, generated code must be reviewed and
+verified against actual application behaviour.
+
+AI-generated expected results must not be
+presented as successful execution evidence.
+
+---
+
+## 17. Engineering Ownership
+
+AI is used as a development collaborator rather
+than a replacement for technical judgement.
+
+The developer remains responsible for:
+
+- Understanding the business requirements.
+- Reviewing architecture recommendations.
+- Understanding generated code.
+- Evaluating technical trade-offs.
+- Investigating runtime errors.
+- Correcting implementation problems.
+- Verifying application behaviour.
+- Maintaining accurate documentation.
+- Ensuring assessment requirements are satisfied.
+
+The final implementation must be understandable,
+maintainable and explainable without relying
+on the AI tool during the technical discussion.
+
+---
+
+## 18. Current Implementation Status
+
+Development stage:
+
+Step 4.9 - REST API Integration and Debugging.
+
+| Component | Status |
+|---|---|
+| Development environment | Verified |
+| Initial solution structure | Verified |
+| System design | Documented |
+| Domain models | Implemented according to progress |
+| Application interfaces | Implemented according to progress |
+| DTOs | Implemented according to progress |
+| VIN validator | Implemented according to progress |
+| Document aggregation | Implemented according to progress |
+| Mock external APIs | Implemented according to progress |
+| Typed HTTP clients | Reported completed |
+| External configuration | Reported completed |
+| SQLite integration | Reported completed |
+| EF Core migrations | Reported completed |
+| REST controller | Implementation prepared |
+| Dependency injection | Runtime issue under verification |
+| HTTP timeout configuration | Implemented, verification pending |
+| Retry policies | Pending |
+| Overall execution budget | Pending |
+| Structured logging | Implemented, verification pending |
+| Dedicated metrics | Pending |
+| Distributed tracing verification | Pending |
+| Basic health endpoint | Prepared |
+| Unit tests | Pending |
+| Integration tests | Pending |
+| Performance verification | Pending |
+| Final README | Pending |
+| Video presentation | Pending |
+
+---
+
+## 19. Future Collaboration Sessions
+
+### Session 09 - Resilience and Reliability
+
+Planned activities:
+
+- Review dependency injection lifetimes.
+- Implement eligible retry policies.
+- Configure retry delays.
+- Introduce jitter.
+- Review timeout behaviour.
+- Enforce overall execution budgets.
+- Verify cancellation handling.
+
+### Session 10 - Observability
+
+Planned activities:
+
+- Improve structured logging.
+- Review trace identifiers.
+- Introduce application metrics.
+- Verify health monitoring.
+- Review sensitive information exposure.
+
+### Session 11 - Unit Testing
+
+Planned activities:
+
+- Create unit test project.
+- Configure xUnit.
+- Configure Moq where appropriate.
+- Test VIN validation.
+- Test document aggregation.
+- Test external failure handling.
+- Test cancellation.
+- Test concurrent execution.
+
+### Session 12 - Integration Testing
+
+Planned activities:
+
+- Create integration test project.
+- Configure WebApplicationFactory.
+- Verify application startup.
+- Verify dependency injection.
+- Verify REST API contracts.
+- Verify external system communication.
+- Verify SQLite persistence.
+
+### Session 13 - Final Code Review and Documentation
+
+Planned activities:
+
+- Review generated code.
+- Resolve identified issues.
+- Verify assessment requirements.
+- Update SystemDesign.md.
+- Update README.md.
+- Document actual test results.
+- Review Git history.
+
+### Session 14 - Presentation and Assessment Submission
+
+Planned activities:
+
+- Prepare video presentation.
+- Demonstrate application behaviour.
+- Explain architectural decisions.
+- Explain AI collaboration strategy.
+- Discuss challenges and corrections.
+- Present verified test results.
+- Prepare for technical follow-up questions.
+
+---
+
+## 20. Final Quality Criteria
+
+The assessment will be considered ready for
+submission when:
+
+- The complete solution builds successfully.
+- All required application dependencies resolve.
+- Both applications start successfully.
+- Both external systems respond correctly.
+- Unified document retrieval succeeds.
+- Source identification is correct.
+- Concurrent execution is verified.
+- Partial failure behaviour is verified.
+- Total external failure behaviour is verified.
+- SQLite search history persistence is verified.
+- Automated tests pass.
+- Actual performance results are documented.
+- Documentation matches implemented behaviour.
+- Build, run and test instructions are reproducible.
+- AI collaboration evidence is accurate.
+- The developer can explain the implementation
+  and its technical trade-offs.
+
+---
+
+## Conclusion
+
+Generative AI has supported the requirement analysis,
+system design, implementation planning, code
+generation and debugging activities of this project.
+
+The incremental development approach provides
+visibility over technical decisions, architectural
+trade-offs and implementation changes.
+
+The dependency injection issue identified during
+REST API integration demonstrates why compilation
+alone is not sufficient to validate AI-generated code.
+
+Runtime verification, automated tests and independent
+review remain essential parts of the development
+process.
+
+This journal will continue to evolve alongside
+the implementation and will be finalized using
+actual verification results before submission.
