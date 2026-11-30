@@ -79,20 +79,109 @@ GET /api/vehicles/{vin}/documents
 - 503: Both external services are unavailable.
 - 500: Unexpected internal server error.
 
-## 7. Technology Overview
+## 7. Technology Selection and Justification
 
-- C#
-- .NET 10
-- ASP.NET Core Web API
-- Clean Architecture
-- Entity Framework Core
-- SQLite
-- HttpClientFactory
-- Task.WhenAll
-- xUnit
-- Moq
-- OpenAPI
-- Git and GitHub
+### 7.1 Backend Framework
+
+ASP.NET Core Web API with .NET 10 LTS is selected
+for its performance, long-term support, asynchronous
+programming capabilities and built-in dependency injection.
+
+Controller-based APIs provide a clear structure for
+endpoint management, request validation and HTTP responses.
+
+### 7.2 Programming Language
+
+C# provides strong typing, object-oriented programming,
+asynchronous operations and mature testing support.
+
+### 7.3 Architecture
+
+A lightweight Clean Architecture approach separates
+domain models, business logic, external integrations
+and presentation concerns.
+
+The additional project structure is justified by the
+need to independently test and replace external
+dealership integrations.
+
+### 7.4 Database and Persistence
+
+SQLite provides persistent storage without requiring
+a separate database server.
+
+Entity Framework Core provides entity mapping,
+schema migrations and asynchronous database operations.
+
+PostgreSQL or SQL Server could be considered for
+production workloads with higher concurrency.
+
+### 7.5 External API Communication
+
+IHttpClientFactory manages HTTP client creation and
+underlying handler lifetimes.
+
+Task.WhenAll coordinates concurrent asynchronous
+requests to the Sales and Service systems.
+
+### 7.6 Observability
+
+ILogger provides structured application logging.
+
+System.Diagnostics provides instrumentation for
+metrics, tracing and execution duration measurement.
+
+External monitoring platforms can be integrated
+when required.
+
+### 7.7 Testing
+
+xUnit is selected for automated unit and integration
+testing.
+
+Moq is used where appropriate to isolate dependencies
+and validate application behaviour independently of
+external systems.
+
+### 7.8 API Documentation
+
+OpenAPI documents the REST API contract and supports
+independent API testing.
+
+HTTP request examples will provide a lightweight
+client-side test harness.
+
+### 7.9 Version Control
+
+Git and GitHub provide source control, development
+history and a repository for assessment submission.
+
+### 7.10 AI-Assisted Development
+
+ChatGPT is used as an AI development collaborator
+for requirement analysis, architectural planning
+and implementation guidance.
+
+AI-generated recommendations are treated as proposals
+that require technical review and validation.
+
+### 7.11 Alternatives and Trade-offs
+
+| Selected | Alternative | Justification |
+|---|---|---|
+| Controllers | Minimal APIs | Organized endpoint responsibilities |
+| SQLite | SQL Server | Simplified local setup |
+| Clean Architecture | Single project | Separation and testability |
+| REST | GraphQL | Sufficient for VIN-based retrieval |
+| Task.WhenAll | Sequential requests | Reduced integration latency |
+| ILogger | Serilog | Built-in logging is sufficient |
+| Live retrieval | Local document caching | Avoid stale external data |
+| Local deployment | Cloud deployment | Simplified assessment execution |
+
+Technology choices prioritize correctness,
+maintainability, testability and ease of execution
+without introducing unnecessary complexity.
+
 
 ## 8. Architecture
 
@@ -626,4 +715,93 @@ To be completed.
 
 ## 12. AI Collaboration in System Design
 
-To be completed.
+### 12.1 Objective
+
+Generative AI was used as a collaborator during the
+system design phase to explore architectural options,
+understand requirements and identify engineering
+considerations.
+
+### 12.2 Requirement Analysis
+
+ChatGPT assisted in analysing the four assessment
+scenarios and comparing their technical requirements.
+
+Scenario D was selected because it provides an
+opportunity to demonstrate backend development,
+external API integration, asynchronous programming
+and reliability engineering.
+
+### 12.3 Architecture Exploration
+
+AI assisted in proposing a layered architecture
+with separate API, Application, Domain and
+Infrastructure projects.
+
+The proposed architecture was considered alongside
+simpler single-project alternatives.
+
+### 12.4 Design Decisions
+
+AI-assisted design discussions covered:
+
+- REST API contract design.
+- Concurrent external API execution.
+- Domain entity modelling.
+- Persistent database requirements.
+- Partial failure handling.
+- Timeout and retry strategies.
+- Logging, metrics and tracing.
+- Testing and maintainability.
+
+The selected approach aims to balance engineering
+quality with the limited scope of the assessment.
+
+### 12.5 Assumptions and Ambiguities
+
+The assessment does not prescribe detailed behaviour
+for external system failures or local persistence.
+
+The proposed solution documents assumptions for:
+
+- Returning partial results when one source fails.
+- Returning HTTP 503 when both sources fail.
+- Persisting search history instead of duplicating
+  external document metadata.
+- Validating VINs before initiating external requests.
+- Using synthetic data for external integrations.
+
+### 12.6 Verification Strategy
+
+AI-generated design recommendations will be validated
+during implementation through:
+
+- Requirement traceability.
+- Code review.
+- Compilation and dependency verification.
+- Unit testing.
+- Integration testing.
+- External failure simulation.
+- Concurrent execution verification.
+- Database persistence verification.
+
+### 12.7 Ownership and Accountability
+
+AI is used to support engineering work rather than
+replace technical judgement.
+
+Generated code and recommendations will be reviewed,
+refined and validated before being accepted.
+
+The final implementation must be explainable and
+maintainable without relying on the AI tool.
+
+### 12.8 Collaboration Evidence
+
+A separate AI-Collaboration.md journal records
+development objectives, AI assistance, technical
+decisions, corrections and verification outcomes.
+
+The README will contain a summary of the completed
+AI collaboration and verification process.
+
