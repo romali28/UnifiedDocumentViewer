@@ -591,7 +591,74 @@ requirements and validated before final submission.
 
 Planned development sessions include:
 
-- Session 06: Infrastructure HTTP clients.
+## Session 06 - Infrastructure HTTP Clients
+
+### Objective
+
+Implement HTTP-based communication with the Sales
+and Service dealership systems.
+
+### AI Assistance
+
+ChatGPT proposed typed HTTP clients, strongly typed
+configuration, JSON deserialization, external data
+validation and dependency injection registration.
+
+### Technical Decisions
+
+- Use IHttpClientFactory for HTTP client management.
+- Create independent Sales and Service API clients.
+- Externalize endpoint URLs and timeout settings.
+- Use the Options Pattern for configuration binding.
+- Validate external API configuration during startup.
+- Propagate cancellation tokens.
+- Validate external document data before mapping.
+- Assign document sources internally.
+- Distinguish invalid responses from valid empty results.
+- Avoid default HTTP client logs containing vehicle
+  identifiers.
+
+### Review Considerations
+
+- Verify successful HTTP responses are deserialized.
+- Verify external document data is mapped correctly.
+- Verify source information is assigned correctly.
+- Verify unexpected VIN values are rejected.
+- Verify unsuccessful HTTP responses are handled.
+- Verify request timeouts and cancellation.
+- Verify configuration validation during startup.
+- Review framework logging for VIN exposure.
+
+### Trade-offs
+
+Separate typed HTTP clients support independent
+external integrations but currently contain some
+duplicated retrieval and mapping logic.
+
+Shared behaviour may be extracted if the external
+integration requirements grow.
+
+The initial timeout implementation uses
+HttpClient.Timeout.
+
+Retry policies and the overall search execution
+budget remain pending.
+
+### Verification
+
+- Compilation: Pending confirmation.
+- HTTP client integration: Pending.
+- Timeout verification: Pending.
+- Configuration validation: Pending.
+- Automated testing: Pending.
+
+### Outcome
+
+Typed external HTTP client implementations and
+configuration were prepared for integration with
+the document aggregation service.
+
+
 - Session 07: SQLite and EF Core integration.
 - Session 08: REST API and dependency injection.
 - Session 09: Resilience and observability.

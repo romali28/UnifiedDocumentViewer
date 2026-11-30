@@ -1,6 +1,10 @@
 using Keyloop.DocumentViewer.Application.Interfaces;
 using Keyloop.DocumentViewer.Infrastructure.Clients;
 using Keyloop.DocumentViewer.Infrastructure.Configuration;
+using Keyloop.DocumentViewer.Infrastructure.Persistence;
+using Keyloop.DocumentViewer.Infrastructure.Repositories;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -11,8 +15,11 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        string contentRootPath)
     {
+        // External API configuration.
+
         services.AddOptions<ExternalApiSettings>()
             .Bind(configuration.GetSection(
                 ExternalApiSettings.SectionName))
@@ -22,7 +29,10 @@ public static class DependencyInjection
                 "External API configuration is invalid.")
             .ValidateOnStart();
 
-        services.AddHttpClient<ISalesApiClient, SalesApiClient>(
+        // Sales API HTTP client.
+
+        services.AddHttpClient<
+            ISalesApiClient, SalesApiClient>(
             (serviceProvider, httpClient) =>
             {
                 var settings = serviceProvider
@@ -33,6 +43,8 @@ public static class DependencyInjection
                 ConfigureHttpClient(httpClient, settings);
             })
             .RemoveAllLoggers();
+
+        // Service API HTTP client.
 
         services.AddHttpClient<
             IServiceApiClient, ServiceApiClient>(
@@ -46,6 +58,39 @@ public static class DependencyInjection
                 ConfigureHttpClient(httpClient, settings);
             })
             .RemoveAllLoggers();
+
+        // Database configuration.
+
+        var connectionString =
+            configuration.GetConnectionString(
+                "DocumentViewer")
+            ?? throw new InvalidOperationException(
+                "DocumentViewer connection string is missing.");
+
+        var connectionBuilder =
+            new SqliteConnectionStringBuilder(
+                connectionString);
+
+        if (!Path.IsPathRooted(
+                connectionBuilder.DataSource))
+        {
+            connectionBuilder.DataSource =
+                Path.GetFullPath(
+                    connectionBuilder.DataSource,
+                    contentRootPath);
+        }
+
+        services.AddDbContext<AppDbContext>(options =>
+        {
+            options.UseSqlite(
+                connectionBuilder.ConnectionString);
+        });
+
+        // Repository registration.
+
+        services.AddScoped<
+            ISearchHistoryRepository,
+            SearchHistoryRepository>();
 
         return services;
     }
@@ -72,6 +117,7 @@ public static class DependencyInjection
                    uri.Scheme == Uri.UriSchemeHttps)
                && settings.TimeoutSeconds > 0
                && settings.Mode is
-                   "success" or "empty" or "failure" or "timeout";
+                   "success" or "empty"
+                   or "failure" or "timeout";
     }
 }
