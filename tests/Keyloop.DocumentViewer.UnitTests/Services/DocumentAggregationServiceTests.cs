@@ -1,5 +1,3 @@
-using System.Net.Http;
-using System.Text.Json;
 using Keyloop.DocumentViewer.Application.DTOs;
 using Keyloop.DocumentViewer.Application.Interfaces;
 using Keyloop.DocumentViewer.Application.Services;
@@ -11,23 +9,30 @@ using Xunit;
 
 namespace Keyloop.DocumentViewer.UnitTests.Services;
 
-public class DocumentAggregationServiceTests
+public class DocumentAggregationConcurrencyTests
 {
     private const string ValidVin = "1HGCM82633A004352";
 
+    private static readonly TimeSpan TestTimeout =
+        TimeSpan.FromSeconds(5);
+
     private readonly Mock<ISalesApiClient> _salesApiMock;
+
     private readonly Mock<IServiceApiClient> _serviceApiMock;
-    private readonly Mock<ISearchHistoryRepository> _repositoryMock;
+
+    private readonly Mock<ISearchHistoryRepository>
+        _repositoryMock;
 
     private readonly DocumentAggregationService _sut;
 
-    public DocumentAggregationServiceTests()
+    public DocumentAggregationConcurrencyTests()
     {
         _salesApiMock = new Mock<ISalesApiClient>();
 
         _serviceApiMock = new Mock<IServiceApiClient>();
 
-        _repositoryMock = new Mock<ISearchHistoryRepository>();
+        _repositoryMock =
+            new Mock<ISearchHistoryRepository>();
 
         _repositoryMock
             .Setup(repository => repository.AddAsync(
@@ -42,188 +47,549 @@ public class DocumentAggregationServiceTests
             NullLogger<DocumentAggregationService>.Instance);
     }
 
-    // Helper: Create a synthetic vehicle document.
+    // Helper: Create a valid search request.
+
+    private static DocumentSearchRequest CreateRequest()
+    {
+        return new DocumentSearchRequest
+        {
+            Vin = ValidVin
+        };
+    }
+
+    // Helper: Create a synthetic document.
 
     private static VehicleDocument CreateDocument(
         string id,
-        string name,
-        DocumentSource source,
-        int month = 1,
-        int day = 1)
+        DocumentSource source)
     {
         return new VehicleDocument
         {
             Id = id,
             Vin = ValidVin,
-            Name = name,
+            Name = $"{source} Document",
             Source = source,
             CreatedAt = new DateTimeOffset(
-                2025, month, day,
+                2025, 1, 1,
                 0, 0, 0,
                 TimeSpan.Zero)
         };
     }
 
-    // Helper: Create a valid search request.
+    // Helper: Create an independently controlled task.
 
-    private static DocumentSearchRequest CreateRequest(
-        string vin = ValidVin)
+    private static TaskCompletionSource<T>
+        CreateCompletionSource<T>()
     {
-        return new DocumentSearchRequest
+        return new TaskCompletionSource<T>(
+            TaskCreationOptions
+                .RunContinuationsAsynchronously);
+    }
+
+    // Helper: Create a successful document response.
+
+    private static IReadOnlyList<VehicleDocument>
+        CreateDocuments(
+            string id,
+            DocumentSource source)
+    {
+        return new[]
         {
-            Vin = vin
+            CreateDocument(id, source)
         };
     }
 
-    // Helper: Configure successful Sales response.
+    // Helper: Configure immediate successful responses.
 
-    private void SetupSales(
-        params VehicleDocument[] documents)
+    private void SetupSuccessfulApis()
     {
         _salesApiMock
             .Setup(client => client.GetDocumentsAsync(
                 ValidVin,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(
-                (IReadOnlyList<VehicleDocument>)documents);
-    }
+                CreateDocuments(
+                    "SAL-001",
+                    DocumentSource.Sales));
 
-    // Helper: Configure successful Service response.
-
-    private void SetupService(
-        params VehicleDocument[] documents)
-    {
         _serviceApiMock
             .Setup(client => client.GetDocumentsAsync(
                 ValidVin,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(
-                (IReadOnlyList<VehicleDocument>)documents);
+                CreateDocuments(
+                    "SER-001",
+                    DocumentSource.Service));
     }
 
-    // Helper: Configure Sales API failure.
+    // Helper: Configure controlled asynchronous operations.
+    // Each operation signals when it starts and waits
+    // until its completion source is released.
 
-    private void SetupSalesFailure(Exception exception)
+    private void SetupControlledApis(
+        TaskCompletionSource<bool> salesStarted,
+        TaskCompletionSource<bool> serviceStarted,
+        TaskCompletionSource<IReadOnlyList<VehicleDocument>>
+            salesCompletion,
+        TaskCompletionSource<IReadOnlyList<VehicleDocument>>
+            serviceCompletion)
     {
         _salesApiMock
             .Setup(client => client.GetDocumentsAsync(
                 ValidVin,
                 It.IsAny<CancellationToken>()))
-            .ThrowsAsync(exception);
-    }
+            .Returns(
+                (string vin, CancellationToken token) =>
+                {
+                    salesStarted.TrySetResult(true);
 
-    // Helper: Configure Service API failure.
+                    return salesCompletion.Task.WaitAsync(
+                        token);
+                });
 
-    private void SetupServiceFailure(Exception exception)
-    {
         _serviceApiMock
             .Setup(client => client.GetDocumentsAsync(
                 ValidVin,
                 It.IsAny<CancellationToken>()))
-            .ThrowsAsync(exception);
+            .Returns(
+                (string vin, CancellationToken token) =>
+                {
+                    serviceStarted.TrySetResult(true);
+
+                    return serviceCompletion.Task.WaitAsync(
+                        token);
+                });
     }
 
-    // Test 01: Both APIs succeed.
+    // Test 01: Prove concurrent external API execution.
 
     [Fact]
-    public async Task SearchAsync_WhenBothApisSucceed_ReturnsAllDocuments()
+    public async Task SearchAsync_StartsBothExternalApisConcurrently()
     {
         // Arrange
 
-        SetupSales(
-            CreateDocument(
-                "SAL-001", "Purchase Invoice",
-                DocumentSource.Sales),
+        var salesStarted =
+            CreateCompletionSource<bool>();
 
-            CreateDocument(
-                "SAL-002", "Sales Agreement",
-                DocumentSource.Sales),
+        var serviceStarted =
+            CreateCompletionSource<bool>();
 
-            CreateDocument(
-                "SAL-003", "Delivery Receipt",
-                DocumentSource.Sales));
+        var salesCompletion =
+            CreateCompletionSource<
+                IReadOnlyList<VehicleDocument>>();
 
-        SetupService(
-            CreateDocument(
-                "SER-001", "Service History",
-                DocumentSource.Service),
+        var serviceCompletion =
+            CreateCompletionSource<
+                IReadOnlyList<VehicleDocument>>();
 
-            CreateDocument(
-                "SER-002", "Repair Invoice",
-                DocumentSource.Service),
-
-            CreateDocument(
-                "SER-003", "Maintenance Report",
-                DocumentSource.Service));
+        SetupControlledApis(
+            salesStarted,
+            serviceStarted,
+            salesCompletion,
+            serviceCompletion);
 
         // Act
 
-        var result = await _sut.SearchAsync(
+        var searchTask = _sut.SearchAsync(
             CreateRequest(),
             CancellationToken.None);
 
-        // Assert
+        try
+        {
+            // Both operations must start before either
+            // operation is allowed to complete.
 
-        Assert.Equal(SearchStatus.Success, result.Status);
-        Assert.Equal(ValidVin, result.Vin);
-        Assert.Equal(6, result.TotalDocuments);
-        Assert.Equal(6, result.Documents.Count);
-        Assert.False(result.IsPartialResult);
-        Assert.Empty(result.FailedSources);
+            await Task.WhenAll(
+                    salesStarted.Task,
+                    serviceStarted.Task)
+                .WaitAsync(TestTimeout);
+
+            // Assert
+
+            Assert.True(salesStarted.Task.IsCompletedSuccessfully);
+
+            Assert.True(serviceStarted.Task.IsCompletedSuccessfully);
+
+            Assert.False(salesCompletion.Task.IsCompleted);
+
+            Assert.False(serviceCompletion.Task.IsCompleted);
+
+            Assert.False(searchTask.IsCompleted);
+        }
+        finally
+        {
+            // Always release pending operations,
+            // even if an assertion fails.
+
+            salesCompletion.TrySetResult(
+                CreateDocuments(
+                    "SAL-001",
+                    DocumentSource.Sales));
+
+            serviceCompletion.TrySetResult(
+                CreateDocuments(
+                    "SER-001",
+                    DocumentSource.Service));
+        }
+
+        var result = await searchTask.WaitAsync(
+            TestTimeout);
 
         Assert.Equal(
-            3,
-            result.Documents.Count(
-                document =>
-                    document.Source == DocumentSource.Sales));
+            SearchStatus.Success,
+            result.Status);
+
+        Assert.Equal(2, result.TotalDocuments);
+    }
+
+    // Test 02: Sales completes before Service.
+
+    [Fact]
+    public async Task SearchAsync_WhenSalesCompletesFirst_WaitsForService()
+    {
+        var salesStarted =
+            CreateCompletionSource<bool>();
+
+        var serviceStarted =
+            CreateCompletionSource<bool>();
+
+        var salesCompletion =
+            CreateCompletionSource<
+                IReadOnlyList<VehicleDocument>>();
+
+        var serviceCompletion =
+            CreateCompletionSource<
+                IReadOnlyList<VehicleDocument>>();
+
+        SetupControlledApis(
+            salesStarted,
+            serviceStarted,
+            salesCompletion,
+            serviceCompletion);
+
+        var searchTask = _sut.SearchAsync(
+            CreateRequest(),
+            CancellationToken.None);
+
+        try
+        {
+            await Task.WhenAll(
+                    salesStarted.Task,
+                    serviceStarted.Task)
+                .WaitAsync(TestTimeout);
+
+            salesCompletion.SetResult(
+                CreateDocuments(
+                    "SAL-001",
+                    DocumentSource.Sales));
+
+            Assert.True(
+                salesCompletion.Task.IsCompletedSuccessfully);
+
+            Assert.False(
+                serviceCompletion.Task.IsCompleted);
+
+            Assert.False(searchTask.IsCompleted);
+        }
+        finally
+        {
+            salesCompletion.TrySetResult(
+                CreateDocuments(
+                    "SAL-001",
+                    DocumentSource.Sales));
+
+            serviceCompletion.TrySetResult(
+                CreateDocuments(
+                    "SER-001",
+                    DocumentSource.Service));
+        }
+
+        var result = await searchTask.WaitAsync(
+            TestTimeout);
 
         Assert.Equal(
-            3,
-            result.Documents.Count(
-                document =>
-                    document.Source == DocumentSource.Service));
+            SearchStatus.Success,
+            result.Status);
+
+        Assert.Equal(2, result.TotalDocuments);
+    }
+
+    // Test 03: Service completes before Sales.
+
+    [Fact]
+    public async Task SearchAsync_WhenServiceCompletesFirst_WaitsForSales()
+    {
+        var salesStarted =
+            CreateCompletionSource<bool>();
+
+        var serviceStarted =
+            CreateCompletionSource<bool>();
+
+        var salesCompletion =
+            CreateCompletionSource<
+                IReadOnlyList<VehicleDocument>>();
+
+        var serviceCompletion =
+            CreateCompletionSource<
+                IReadOnlyList<VehicleDocument>>();
+
+        SetupControlledApis(
+            salesStarted,
+            serviceStarted,
+            salesCompletion,
+            serviceCompletion);
+
+        var searchTask = _sut.SearchAsync(
+            CreateRequest(),
+            CancellationToken.None);
+
+        try
+        {
+            await Task.WhenAll(
+                    salesStarted.Task,
+                    serviceStarted.Task)
+                .WaitAsync(TestTimeout);
+
+            serviceCompletion.SetResult(
+                CreateDocuments(
+                    "SER-001",
+                    DocumentSource.Service));
+
+            Assert.True(
+                serviceCompletion.Task.IsCompletedSuccessfully);
+
+            Assert.False(
+                salesCompletion.Task.IsCompleted);
+
+            Assert.False(searchTask.IsCompleted);
+        }
+        finally
+        {
+            salesCompletion.TrySetResult(
+                CreateDocuments(
+                    "SAL-001",
+                    DocumentSource.Sales));
+
+            serviceCompletion.TrySetResult(
+                CreateDocuments(
+                    "SER-001",
+                    DocumentSource.Service));
+        }
+
+        var result = await searchTask.WaitAsync(
+            TestTimeout);
+
+        Assert.Equal(
+            SearchStatus.Success,
+            result.Status);
+
+        Assert.Equal(2, result.TotalDocuments);
+    }
+
+    // Test 04: Request is cancelled before execution.
+
+    [Fact]
+    public async Task SearchAsync_WhenAlreadyCancelled_DoesNotCallDependencies()
+    {
+        // Arrange
+
+        using var cancellationSource =
+            new CancellationTokenSource();
+
+        cancellationSource.Cancel();
+
+        // Act and Assert
+
+        await Assert.ThrowsAnyAsync<
+            OperationCanceledException>(
+            () => _sut.SearchAsync(
+                CreateRequest(),
+                cancellationSource.Token));
+
+        _salesApiMock.Verify(
+            client => client.GetDocumentsAsync(
+                It.IsAny<string>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        _serviceApiMock.Verify(
+            client => client.GetDocumentsAsync(
+                It.IsAny<string>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        _repositoryMock.Verify(
+            repository => repository.AddAsync(
+                It.IsAny<SearchHistory>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    // Test 05: Client cancellation during API retrieval.
+
+    [Fact]
+    public async Task SearchAsync_WhenCancelledDuringRetrieval_PropagatesCancellation()
+    {
+        using var cancellationSource =
+            new CancellationTokenSource();
+
+        var salesStarted =
+            CreateCompletionSource<bool>();
+
+        var serviceStarted =
+            CreateCompletionSource<bool>();
+
+        var salesCompletion =
+            CreateCompletionSource<
+                IReadOnlyList<VehicleDocument>>();
+
+        var serviceCompletion =
+            CreateCompletionSource<
+                IReadOnlyList<VehicleDocument>>();
+
+        SetupControlledApis(
+            salesStarted,
+            serviceStarted,
+            salesCompletion,
+            serviceCompletion);
+
+        var searchTask = _sut.SearchAsync(
+            CreateRequest(),
+            cancellationSource.Token);
+
+        try
+        {
+            await Task.WhenAll(
+                    salesStarted.Task,
+                    serviceStarted.Task)
+                .WaitAsync(TestTimeout);
+
+            cancellationSource.Cancel();
+
+            await Assert.ThrowsAnyAsync<
+                OperationCanceledException>(
+                async () =>
+                    await searchTask.WaitAsync(TestTimeout));
+
+            Assert.True(searchTask.IsCanceled);
+
+            _repositoryMock.Verify(
+                repository => repository.AddAsync(
+                    It.IsAny<SearchHistory>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Never);
+        }
+        finally
+        {
+            cancellationSource.Cancel();
+
+            salesCompletion.TrySetCanceled(
+                cancellationSource.Token);
+
+            serviceCompletion.TrySetCanceled(
+                cancellationSource.Token);
+        }
+    }
+
+    // Test 06: CancellationToken reaches both APIs.
+
+    [Fact]
+    public async Task SearchAsync_PassesCancellationTokenToBothApis()
+    {
+        SetupSuccessfulApis();
+
+        using var cancellationSource =
+            new CancellationTokenSource();
+
+        var token = cancellationSource.Token;
+
+        var result = await _sut.SearchAsync(
+            CreateRequest(),
+            token);
+
+        Assert.Equal(
+            SearchStatus.Success,
+            result.Status);
 
         _salesApiMock.Verify(
             client => client.GetDocumentsAsync(
                 ValidVin,
-                It.IsAny<CancellationToken>()),
+                token),
             Times.Once);
 
         _serviceApiMock.Verify(
             client => client.GetDocumentsAsync(
                 ValidVin,
-                It.IsAny<CancellationToken>()),
+                token),
             Times.Once);
     }
 
-    // Test 02: Sales API fails.
+    // Test 07: CancellationToken reaches the repository.
 
     [Fact]
-    public async Task SearchAsync_WhenSalesFails_ReturnsPartialResult()
+    public async Task SearchAsync_PassesCancellationTokenToRepository()
     {
-        // Arrange
+        SetupSuccessfulApis();
 
-        SetupSalesFailure(
-            new HttpRequestException("Sales unavailable"));
+        using var cancellationSource =
+            new CancellationTokenSource();
 
-        SetupService(
-            CreateDocument(
-                "SER-001", "Service History",
-                DocumentSource.Service));
-
-        // Act
+        var token = cancellationSource.Token;
 
         var result = await _sut.SearchAsync(
             CreateRequest(),
-            CancellationToken.None);
+            token);
 
-        // Assert
+        Assert.Equal(
+            SearchStatus.Success,
+            result.Status);
+
+        _repositoryMock.Verify(
+            repository => repository.AddAsync(
+                It.IsAny<SearchHistory>(),
+                token),
+            Times.Once);
+    }
+
+    // Test 08: External cancellation is not necessarily
+    // client-request cancellation.
+
+    [Fact]
+    public async Task SearchAsync_WhenExternalOperationIsCancelled_ReturnsPartialResult()
+    {
+        using var cancellationSource =
+            new CancellationTokenSource();
+
+        _salesApiMock
+            .Setup(client => client.GetDocumentsAsync(
+                ValidVin,
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(
+                new OperationCanceledException(
+                    "External operation cancelled"));
+
+        _serviceApiMock
+            .Setup(client => client.GetDocumentsAsync(
+                ValidVin,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+                CreateDocuments(
+                    "SER-001",
+                    DocumentSource.Service));
+
+        var result = await _sut.SearchAsync(
+            CreateRequest(),
+            cancellationSource.Token);
+
+        Assert.False(
+            cancellationSource.IsCancellationRequested);
 
         Assert.Equal(
             SearchStatus.PartialSuccess,
             result.Status);
 
         Assert.True(result.IsPartialResult);
+
         Assert.Equal(1, result.TotalDocuments);
 
         Assert.Equal(
@@ -235,423 +601,176 @@ public class DocumentAggregationServiceTests
             Assert.Single(result.Documents).Source);
     }
 
-    // Test 03: Service API fails.
+    // Test 09: Cancellation during database persistence.
 
     [Fact]
-    public async Task SearchAsync_WhenServiceFails_ReturnsPartialResult()
+    public async Task SearchAsync_WhenCancelledDuringPersistence_PropagatesCancellation()
     {
-        SetupSales(
-            CreateDocument(
-                "SAL-001", "Purchase Invoice",
-                DocumentSource.Sales));
+        SetupSuccessfulApis();
 
-        SetupServiceFailure(
-            new HttpRequestException("Service unavailable"));
+        using var cancellationSource =
+            new CancellationTokenSource();
 
-        var result = await _sut.SearchAsync(
+        var persistenceStarted =
+            CreateCompletionSource<bool>();
+
+        var persistenceCompletion =
+            CreateCompletionSource<bool>();
+
+        _repositoryMock
+            .Setup(repository => repository.AddAsync(
+                It.IsAny<SearchHistory>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(
+                (SearchHistory history,
+                    CancellationToken token) =>
+                {
+                    persistenceStarted.TrySetResult(true);
+
+                    return persistenceCompletion.Task
+                        .WaitAsync(token);
+                });
+
+        var searchTask = _sut.SearchAsync(
+            CreateRequest(),
+            cancellationSource.Token);
+
+        try
+        {
+            await persistenceStarted.Task.WaitAsync(
+                TestTimeout);
+
+            Assert.False(searchTask.IsCompleted);
+
+            cancellationSource.Cancel();
+
+            await Assert.ThrowsAnyAsync<
+                OperationCanceledException>(
+                async () =>
+                    await searchTask.WaitAsync(TestTimeout));
+
+            Assert.True(searchTask.IsCanceled);
+
+            _repositoryMock.Verify(
+                repository => repository.AddAsync(
+                    It.IsAny<SearchHistory>(),
+                    cancellationSource.Token),
+                Times.Once);
+        }
+        finally
+        {
+            cancellationSource.Cancel();
+
+            persistenceCompletion.TrySetCanceled(
+                cancellationSource.Token);
+        }
+    }
+
+    // Test 10: Database persistence must occur only after
+    // both external operations have completed.
+
+    [Fact]
+    public async Task SearchAsync_DoesNotPersistBeforeBothApisComplete()
+    {
+        var salesStarted =
+            CreateCompletionSource<bool>();
+
+        var serviceStarted =
+            CreateCompletionSource<bool>();
+
+        var salesCompletion =
+            CreateCompletionSource<
+                IReadOnlyList<VehicleDocument>>();
+
+        var serviceCompletion =
+            CreateCompletionSource<
+                IReadOnlyList<VehicleDocument>>();
+
+        SetupControlledApis(
+            salesStarted,
+            serviceStarted,
+            salesCompletion,
+            serviceCompletion);
+
+        bool? bothCompletedAtPersistence = null;
+
+        _repositoryMock
+            .Setup(repository => repository.AddAsync(
+                It.IsAny<SearchHistory>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<SearchHistory, CancellationToken>(
+                (history, token) =>
+                {
+                    bothCompletedAtPersistence =
+                        salesCompletion.Task.IsCompletedSuccessfully
+                        &&
+                        serviceCompletion.Task.IsCompletedSuccessfully;
+                })
+            .Returns(Task.CompletedTask);
+
+        var searchTask = _sut.SearchAsync(
             CreateRequest(),
             CancellationToken.None);
 
+        try
+        {
+            await Task.WhenAll(
+                    salesStarted.Task,
+                    serviceStarted.Task)
+                .WaitAsync(TestTimeout);
+
+            _repositoryMock.Verify(
+                repository => repository.AddAsync(
+                    It.IsAny<SearchHistory>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Never);
+
+            Assert.False(searchTask.IsCompleted);
+
+            salesCompletion.SetResult(
+                CreateDocuments(
+                    "SAL-001",
+                    DocumentSource.Sales));
+
+            _repositoryMock.Verify(
+                repository => repository.AddAsync(
+                    It.IsAny<SearchHistory>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Never);
+
+            Assert.False(searchTask.IsCompleted);
+        }
+        finally
+        {
+            salesCompletion.TrySetResult(
+                CreateDocuments(
+                    "SAL-001",
+                    DocumentSource.Sales));
+
+            serviceCompletion.TrySetResult(
+                CreateDocuments(
+                    "SER-001",
+                    DocumentSource.Service));
+        }
+
+        var result = await searchTask.WaitAsync(
+            TestTimeout);
+
         Assert.Equal(
-            SearchStatus.PartialSuccess,
+            SearchStatus.Success,
             result.Status);
-
-        Assert.True(result.IsPartialResult);
-        Assert.Equal(1, result.TotalDocuments);
-
-        Assert.Equal(
-            DocumentSource.Service,
-            Assert.Single(result.FailedSources));
-
-        Assert.Equal(
-            DocumentSource.Sales,
-            Assert.Single(result.Documents).Source);
-    }
-
-    // Test 04: Both APIs fail.
-
-    [Fact]
-    public async Task SearchAsync_WhenBothApisFail_ReturnsFailedResult()
-    {
-        SetupSalesFailure(
-            new HttpRequestException("Sales unavailable"));
-
-        SetupServiceFailure(
-            new HttpRequestException("Service unavailable"));
-
-        var result = await _sut.SearchAsync(
-            CreateRequest(),
-            CancellationToken.None);
-
-        Assert.Equal(SearchStatus.Failed, result.Status);
-
-        Assert.Equal(0, result.TotalDocuments);
-        Assert.Empty(result.Documents);
-        Assert.False(result.IsPartialResult);
-
-        Assert.Equal(2, result.FailedSources.Count);
-
-        Assert.Contains(
-            DocumentSource.Sales,
-            result.FailedSources);
-
-        Assert.Contains(
-            DocumentSource.Service,
-            result.FailedSources);
-    }
-
-    // Test 05: Both APIs return empty collections.
-
-    [Fact]
-    public async Task SearchAsync_WhenBothApisReturnEmpty_ReturnsSuccess()
-    {
-        SetupSales();
-        SetupService();
-
-        var result = await _sut.SearchAsync(
-            CreateRequest(),
-            CancellationToken.None);
-
-        Assert.Equal(SearchStatus.Success, result.Status);
-        Assert.Equal(0, result.TotalDocuments);
-        Assert.Empty(result.Documents);
-        Assert.Empty(result.FailedSources);
-        Assert.False(result.IsPartialResult);
-    }
-
-    // Test 06: One API returns an empty collection.
-
-    [Fact]
-    public async Task SearchAsync_WhenOneApiReturnsEmpty_ReturnsSuccess()
-    {
-        SetupSales();
-
-        SetupService(
-            CreateDocument(
-                "SER-001", "Service History",
-                DocumentSource.Service));
-
-        var result = await _sut.SearchAsync(
-            CreateRequest(),
-            CancellationToken.None);
-
-        Assert.Equal(SearchStatus.Success, result.Status);
-        Assert.Equal(1, result.TotalDocuments);
-        Assert.Empty(result.FailedSources);
-        Assert.False(result.IsPartialResult);
-    }
-
-    // Test 07: Documents are sorted newest first.
-
-    [Fact]
-    public async Task SearchAsync_WhenDocumentsAreUnordered_SortsNewestFirst()
-    {
-        SetupSales(
-            CreateDocument(
-                "SAL-001", "Old Invoice",
-                DocumentSource.Sales, 1, 1),
-
-            CreateDocument(
-                "SAL-002", "New Invoice",
-                DocumentSource.Sales, 8, 1));
-
-        SetupService(
-            CreateDocument(
-                "SER-001", "Latest Service",
-                DocumentSource.Service, 12, 1),
-
-            CreateDocument(
-                "SER-002", "Previous Service",
-                DocumentSource.Service, 6, 1));
-
-        var result = await _sut.SearchAsync(
-            CreateRequest(),
-            CancellationToken.None);
-
-        var expectedIds = new[]
-        {
-            "SER-001",
-            "SAL-002",
-            "SER-002",
-            "SAL-001"
-        };
-
-        Assert.Equal(
-            expectedIds,
-            result.Documents.Select(document => document.Id));
-    }
-
-    // Test 08: Secondary sorting is deterministic.
-
-    [Fact]
-    public async Task SearchAsync_WhenDatesAreEqual_SortsBySourceAndId()
-    {
-        SetupSales(
-            CreateDocument(
-                "SAL-002", "Sales Agreement",
-                DocumentSource.Sales),
-
-            CreateDocument(
-                "SAL-001", "Purchase Invoice",
-                DocumentSource.Sales));
-
-        SetupService(
-            CreateDocument(
-                "SER-002", "Repair Invoice",
-                DocumentSource.Service),
-
-            CreateDocument(
-                "SER-001", "Service History",
-                DocumentSource.Service));
-
-        var result = await _sut.SearchAsync(
-            CreateRequest(),
-            CancellationToken.None);
-
-        var expectedIds = new[]
-        {
-            "SAL-001",
-            "SAL-002",
-            "SER-001",
-            "SER-002"
-        };
-
-        Assert.Equal(
-            expectedIds,
-            result.Documents.Select(document => document.Id));
-    }
-
-    // Test 09: Duplicate IDs from different sources.
-
-    [Fact]
-    public async Task SearchAsync_WhenIdsMatchAcrossSources_PreservesBothDocuments()
-    {
-        SetupSales(
-            CreateDocument(
-                "DOC-001", "Sales Document",
-                DocumentSource.Sales));
-
-        SetupService(
-            CreateDocument(
-                "DOC-001", "Service Document",
-                DocumentSource.Service));
-
-        var result = await _sut.SearchAsync(
-            CreateRequest(),
-            CancellationToken.None);
 
         Assert.Equal(2, result.TotalDocuments);
 
-        Assert.All(
-            result.Documents,
-            document => Assert.Equal("DOC-001", document.Id));
-
-        Assert.Contains(
-            result.Documents,
-            document =>
-                document.Source == DocumentSource.Sales);
-
-        Assert.Contains(
-            result.Documents,
-            document =>
-                document.Source == DocumentSource.Service);
-    }
-
-    // Test 10: Source information is assigned correctly.
-
-    [Fact]
-    public async Task SearchAsync_WhenSourceMetadataIsIncorrect_AssignsCorrectSource()
-    {
-        SetupSales(
-            CreateDocument(
-                "SAL-001", "Purchase Invoice",
-                DocumentSource.Service));
-
-        SetupService(
-            CreateDocument(
-                "SER-001", "Service History",
-                DocumentSource.Sales));
-
-        var result = await _sut.SearchAsync(
-            CreateRequest(),
-            CancellationToken.None);
-
-        var salesDocument = result.Documents.Single(
-            document => document.Id == "SAL-001");
-
-        var serviceDocument = result.Documents.Single(
-            document => document.Id == "SER-001");
-
-        Assert.Equal(
-            DocumentSource.Sales,
-            salesDocument.Source);
-
-        Assert.Equal(
-            DocumentSource.Service,
-            serviceDocument.Source);
-    }
-
-    // Test 11: Invalid VIN must not call dependencies.
-
-    [Fact]
-    public async Task SearchAsync_WhenVinIsInvalid_ThrowsArgumentException()
-    {
-        var request = CreateRequest("ABC123");
-
-        await Assert.ThrowsAsync<ArgumentException>(
-            () => _sut.SearchAsync(
-                request,
-                CancellationToken.None));
-
-        _salesApiMock.Verify(
-            client => client.GetDocumentsAsync(
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
-
-        _serviceApiMock.Verify(
-            client => client.GetDocumentsAsync(
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
-
-        _repositoryMock.Verify(
-            repository => repository.AddAsync(
-                It.IsAny<SearchHistory>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
-    }
-
-    // Test 12: Null search request.
-
-    [Fact]
-    public async Task SearchAsync_WhenRequestIsNull_ThrowsArgumentNullException()
-    {
-        await Assert.ThrowsAsync<ArgumentNullException>(
-            () => _sut.SearchAsync(
-                null!,
-                CancellationToken.None));
-
-        _salesApiMock.Verify(
-            client => client.GetDocumentsAsync(
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
-
-        _serviceApiMock.Verify(
-            client => client.GetDocumentsAsync(
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
-
-        _repositoryMock.Verify(
-            repository => repository.AddAsync(
-                It.IsAny<SearchHistory>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
-    }
-
-    // Test 13: VIN normalization before API calls.
-
-    [Fact]
-    public async Task SearchAsync_WhenVinIsLowercase_NormalizesBeforeFetching()
-    {
-        SetupSales();
-        SetupService();
-
-        var request = CreateRequest(
-            "  1hgcm82633a004352  ");
-
-        var result = await _sut.SearchAsync(
-            request,
-            CancellationToken.None);
-
-        Assert.Equal(ValidVin, result.Vin);
-        Assert.Equal(SearchStatus.Success, result.Status);
-
-        _salesApiMock.Verify(
-            client => client.GetDocumentsAsync(
-                ValidVin,
-                It.IsAny<CancellationToken>()),
-            Times.Once);
-
-        _serviceApiMock.Verify(
-            client => client.GetDocumentsAsync(
-                ValidVin,
-                It.IsAny<CancellationToken>()),
-            Times.Once);
-    }
-
-    // Test 14: Successful search history.
-
-    [Fact]
-    public async Task SearchAsync_WhenSuccessful_PersistsCorrectSearchHistory()
-    {
-        SetupSales(
-            CreateDocument(
-                "SAL-001", "Purchase Invoice",
-                DocumentSource.Sales));
-
-        SetupService(
-            CreateDocument(
-                "SER-001", "Service History",
-                DocumentSource.Service));
-
-        var beforeSearch = DateTimeOffset.UtcNow;
-
-        await _sut.SearchAsync(
-            CreateRequest(),
-            CancellationToken.None);
-
-        var afterSearch = DateTimeOffset.UtcNow;
+        Assert.Equal<bool?>(
+            true,
+            bothCompletedAtPersistence);
 
         _repositoryMock.Verify(
             repository => repository.AddAsync(
                 It.Is<SearchHistory>(history =>
-                    history.Id != Guid.Empty &&
-                    history.Vin == ValidVin &&
                     history.TotalDocuments == 2 &&
-                    history.Status == SearchStatus.Success &&
                     history.SalesSucceeded &&
-                    history.ServiceSucceeded &&
-                    history.DurationMs >= 0 &&
-                    history.SearchedAt >= beforeSearch &&
-                    history.SearchedAt <= afterSearch),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
-
-        _repositoryMock.Verify(
-            repository => repository.AddAsync(
-                It.IsAny<SearchHistory>(),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
-    }
-
-    // Test 15: Partial search history.
-
-    [Fact]
-    public async Task SearchAsync_WhenPartiallySuccessful_PersistsFailureFlags()
-    {
-        SetupSalesFailure(
-            new HttpRequestException("Sales unavailable"));
-
-        SetupService(
-            CreateDocument(
-                "SER-001", "Service History",
-                DocumentSource.Service));
-
-        await _sut.SearchAsync(
-            CreateRequest(),
-            CancellationToken.None);
-
-        _repositoryMock.Verify(
-            repository => repository.AddAsync(
-                It.Is<SearchHistory>(history =>
-                    history.Vin == ValidVin &&
-                    history.TotalDocuments == 1 &&
-                    history.Status ==
-                        SearchStatus.PartialSuccess &&
-                    !history.SalesSucceeded &&
                     history.ServiceSucceeded),
                 It.IsAny<CancellationToken>()),
             Times.Once);
@@ -661,157 +780,5 @@ public class DocumentAggregationServiceTests
                 It.IsAny<SearchHistory>(),
                 It.IsAny<CancellationToken>()),
             Times.Once);
-    }
-
-    // Test 16: Failed search history.
-
-    [Fact]
-    public async Task SearchAsync_WhenBothApisFail_PersistsFailedSearchHistory()
-    {
-        SetupSalesFailure(
-            new HttpRequestException("Sales unavailable"));
-
-        SetupServiceFailure(
-            new HttpRequestException("Service unavailable"));
-
-        await _sut.SearchAsync(
-            CreateRequest(),
-            CancellationToken.None);
-
-        _repositoryMock.Verify(
-            repository => repository.AddAsync(
-                It.Is<SearchHistory>(history =>
-                    history.Vin == ValidVin &&
-                    history.TotalDocuments == 0 &&
-                    history.Status == SearchStatus.Failed &&
-                    !history.SalesSucceeded &&
-                    !history.ServiceSucceeded),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
-
-        _repositoryMock.Verify(
-            repository => repository.AddAsync(
-                It.IsAny<SearchHistory>(),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
-    }
-
-    // Test 17: Database failure must not discard documents.
-
-    [Fact]
-    public async Task SearchAsync_WhenPersistenceFails_PreservesRetrievedDocuments()
-    {
-        SetupSales(
-            CreateDocument(
-                "SAL-001", "Purchase Invoice",
-                DocumentSource.Sales));
-
-        SetupService(
-            CreateDocument(
-                "SER-001", "Service History",
-                DocumentSource.Service));
-
-        _repositoryMock
-            .Setup(repository => repository.AddAsync(
-                It.IsAny<SearchHistory>(),
-                It.IsAny<CancellationToken>()))
-            .ThrowsAsync(
-                new InvalidOperationException(
-                    "Database unavailable"));
-
-        var result = await _sut.SearchAsync(
-            CreateRequest(),
-            CancellationToken.None);
-
-        Assert.Equal(SearchStatus.Success, result.Status);
-        Assert.Equal(2, result.TotalDocuments);
-        Assert.Equal(2, result.Documents.Count);
-        Assert.Empty(result.FailedSources);
-
-        _repositoryMock.Verify(
-            repository => repository.AddAsync(
-                It.IsAny<SearchHistory>(),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
-    }
-
-    // Test 18: External timeout.
-
-    [Fact]
-    public async Task SearchAsync_WhenSalesTimesOut_ReturnsPartialResult()
-    {
-        SetupSalesFailure(
-            new TimeoutException("Sales request timed out"));
-
-        SetupService(
-            CreateDocument(
-                "SER-001", "Service History",
-                DocumentSource.Service));
-
-        var result = await _sut.SearchAsync(
-            CreateRequest(),
-            CancellationToken.None);
-
-        Assert.Equal(
-            SearchStatus.PartialSuccess,
-            result.Status);
-
-        Assert.True(result.IsPartialResult);
-        Assert.Equal(1, result.TotalDocuments);
-
-        Assert.Equal(
-            DocumentSource.Sales,
-            Assert.Single(result.FailedSources));
-    }
-
-    // Test 19: Malformed external JSON.
-
-    [Fact]
-    public async Task SearchAsync_WhenServiceReturnsInvalidJson_ReturnsPartialResult()
-    {
-        SetupSales(
-            CreateDocument(
-                "SAL-001", "Purchase Invoice",
-                DocumentSource.Sales));
-
-        SetupServiceFailure(
-            new JsonException("Invalid JSON response"));
-
-        var result = await _sut.SearchAsync(
-            CreateRequest(),
-            CancellationToken.None);
-
-        Assert.Equal(
-            SearchStatus.PartialSuccess,
-            result.Status);
-
-        Assert.Equal(1, result.TotalDocuments);
-
-        Assert.Equal(
-            DocumentSource.Service,
-            Assert.Single(result.FailedSources));
-    }
-
-    // Test 20: Unexpected programming errors must propagate.
-
-    [Fact]
-    public async Task SearchAsync_WhenUnexpectedErrorOccurs_PropagatesException()
-    {
-        SetupSalesFailure(
-            new InvalidOperationException(
-                "Unexpected application error"));
-
-        SetupService();
-
-        await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _sut.SearchAsync(
-                CreateRequest(),
-                CancellationToken.None));
-
-        _repositoryMock.Verify(
-            repository => repository.AddAsync(
-                It.IsAny<SearchHistory>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
     }
 }

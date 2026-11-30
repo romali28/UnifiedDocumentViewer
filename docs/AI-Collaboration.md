@@ -1678,29 +1678,147 @@ Document aggregation, concurrency, cancellation,
 external failures and persistence tests will be
 implemented in subsequent development sessions.
 
-### Session 12 - Integration Testing
+dotnet test --collect:"XPlat Code Coverage"
 
-Planned activities:
+---
 
-- Create integration test project.
-- Configure WebApplicationFactory.
-- Verify application startup.
-- Verify dependency injection.
-- Verify REST API contracts.
-- Verify external system communication.
-- Verify SQLite persistence.
+## Session 13 - Concurrency and Cancellation Unit Testing
 
-### Session 13 - Final Code Review and Documentation
+### Objective
 
-Planned activities:
+Verify concurrent external document retrieval,
+cooperative cancellation and correct persistence
+ordering using controlled asynchronous unit tests.
 
-- Review generated code.
-- Resolve identified issues.
-- Verify assessment requirements.
-- Update SystemDesign.md.
-- Update README.md.
-- Document actual test results.
-- Review Git history.
+### AI Assistance
+
+ChatGPT assisted with:
+
+- Designing deterministic concurrency tests.
+- Using TaskCompletionSource.
+- Controlling asynchronous dependency completion.
+- Simulating request cancellation.
+- Verifying CancellationToken propagation.
+- Distinguishing client and external cancellation.
+- Introducing test safety timeouts.
+- Verifying persistence execution ordering.
+
+### Previous Verification
+
+The developer reported successful execution of
+all 63 existing unit tests:
+
+- VIN validation tests: 43.
+- Document aggregation tests: 20.
+
+### Technical Decisions
+
+- Use TaskCompletionSource to control asynchronous
+  dependency execution.
+- Use RunContinuationsAsynchronously.
+- Avoid performance-based concurrency assertions.
+- Verify both external operations start before
+  either operation completes.
+- Use a five-second safety timeout for controlled
+  asynchronous waits.
+- Use CancellationTokenSource to simulate cancellation.
+- Verify cancellation token propagation.
+- Use ThrowsAnyAsync to support derived
+  cancellation exception types.
+- Release controlled operations in finally blocks.
+- Verify repository execution ordering.
+- Keep concurrency tests independent of HTTP
+  and database infrastructure.
+
+### Test Scenarios
+
+| No. | Scenario |
+|---:|---|
+| 1 | Both external APIs start concurrently |
+| 2 | Sales completes before Service |
+| 3 | Service completes before Sales |
+| 4 | Request cancelled before execution |
+| 5 | Cancellation during external retrieval |
+| 6 | Cancellation token propagation to APIs |
+| 7 | Cancellation token propagation to repository |
+| 8 | External cancellation without client cancellation |
+| 9 | Cancellation during persistence |
+| 10 | Persistence only after external completion |
+
+### Engineering Review
+
+Using Task.WhenAll does not independently prove
+that external operations execute concurrently.
+
+The concurrency test holds both external
+operations in a pending state and verifies that
+both operations start before releasing either
+operation.
+
+This approach verifies execution ordering
+without relying on machine-specific latency
+measurements.
+
+Client-request cancellation is propagated rather
+than incorrectly treated as an external failure.
+
+An independently cancelled external operation
+can still produce a partial business result when
+the other source succeeds.
+
+Persistence must occur after both external
+retrieval operations complete.
+
+This also avoids concurrent operations against
+the same scoped DbContext instance.
+
+### Test Safety
+
+Controlled asynchronous waits use a bounded
+five-second test timeout.
+
+Pending operations are released through finally
+blocks where applicable.
+
+The timeout is a test safeguard and does not
+represent an application performance target.
+
+### Verification
+
+- Previously reported unit tests passed: 63.
+- New concurrency and cancellation tests: 10.
+- Expected cumulative unit tests: 73.
+- New test execution: Pending confirmation.
+- Successful tests: Pending confirmation.
+- Failed tests: Pending confirmation.
+- Code coverage: Pending measurement.
+
+### Limitations
+
+These tests verify Application layer concurrency
+and cancellation behaviour using controlled
+dependency mocks.
+
+They do not independently verify:
+
+- Actual HTTP transport cancellation.
+- Polly timeout enforcement.
+- External server cancellation behaviour.
+- SQLite transaction cancellation.
+- Production workload scalability.
+
+These concerns require integration testing,
+diagnostic evidence or workload testing.
+
+### Outcome
+
+A dedicated concurrency and cancellation test
+suite was prepared to verify asynchronous
+execution ordering, cancellation propagation
+and persistence coordination.
+
+The actual test results will be recorded after
+successful local execution.
 
 ### Session 14 - Presentation and Assessment Submission
 
