@@ -2574,27 +2574,85 @@ Planned coverage:
 - Health endpoint.
 - OpenAPI availability.
 
-### 13.14 Planned Database Integration Tests
+### 13.14 SQLite Persistence Integration Tests
 
-Planned SQLite verification includes:
+The integration test project uses the actual
+SQLite database provider and Entity Framework
+Core persistence implementation.
 
-- Database initialization.
-- Entity mapping.
-- Search history insertion.
-- Persisted VIN values.
-- Successful search history.
-- Partial search history.
-- Failed search history.
-- Search outcome flags.
-- Database constraints.
-- Test database isolation.
+Each test creates a unique temporary database
+using SqliteTestDatabase.
 
-A real isolated SQLite database will
-be used where appropriate.
+Existing application migrations are applied
+using Database.MigrateAsync.
 
-Mocked repository verification is
-not treated as proof of actual
-database persistence.
+The tests use the actual:
+
+- AppDbContext.
+- SearchHistoryRepository.
+- SearchHistoryConfiguration.
+- EF Core migrations.
+- SQLite database provider.
+
+```mermaid
+flowchart TD
+    TEST["xUnit Integration Test"]
+    HELPER["SqliteTestDatabase"]
+    REPO["SearchHistoryRepository"]
+    CONTEXT["AppDbContext"]
+    MIGRATION["EF Core Migrations"]
+    DB[("Temporary SQLite Database")]
+
+    TEST --> HELPER
+    HELPER --> MIGRATION
+    MIGRATION --> DB
+
+    TEST --> REPO
+    REPO --> CONTEXT
+    CONTEXT --> DB
+```
+
+Separate DbContext instances are used for writing
+and reading persisted records.
+
+The test suite verifies:
+
+- Migration execution.
+- Successful search persistence.
+- Partial search persistence.
+- Failed search persistence.
+- Multiple searches for the same VIN.
+- Persistence across database connections.
+- VIN length constraints.
+- Non-negative document counts.
+- Non-negative search durations.
+- Supported SearchStatus values.
+- Primary key uniqueness.
+- Pre-cancelled persistence operations.
+
+Temporary database files are isolated from
+the application database.
+
+Connection pooling is disabled for test databases
+to simplify file cleanup.
+
+The database helper removes temporary files
+following test execution.
+
+The SQLite integration suite contains 12 tests.
+
+Execution status:
+
+Pending local verification.
+
+The tests verify actual relational database
+behaviour rather than mocked repository
+interactions.
+
+High-concurrency workload testing and full
+HTTP-to-database end-to-end testing remain
+outside this specific test suite.
+
 
 ### 13.15 Planned HTTP Resilience Tests
 

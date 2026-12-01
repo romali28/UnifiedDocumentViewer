@@ -1619,17 +1619,11 @@ ChatGPT assisted with:
 
 ### Test Coverage
 
-| Category | Test Cases |
-|---|---:|
-| Valid VIN formats | 7 |
-| Invalid VIN lengths | 4 |
-| Prohibited characters | 6 |
-| Invalid characters | 10 |
-| Null and whitespace | 6 |
-| VIN normalization | 5 |
-| Empty input normalization | 4 |
-| Malformed input preservation | 1 |
-| Total | 43 |
+| Concurrency and cancellation tests | 10 passed, reported |
+| REST API integration tests | 18 prepared; execution pending |
+| SQLite integration tests | Pending |
+| HTTP resilience integration tests | Pending |
+| Final coverage report | Pending |
 
 ### Engineering Review
 
@@ -1730,20 +1724,31 @@ all 63 existing unit tests:
 - Keep concurrency tests independent of HTTP
   and database infrastructure.
 
-### Test Scenarios
+### 13.17 Current Test Summary
 
-| No. | Scenario |
-|---:|---|
-| 1 | Both external APIs start concurrently |
-| 2 | Sales completes before Service |
-| 3 | Service completes before Sales |
-| 4 | Request cancelled before execution |
-| 5 | Cancellation during external retrieval |
-| 6 | Cancellation token propagation to APIs |
-| 7 | Cancellation token propagation to repository |
-| 8 | External cancellation without client cancellation |
-| 9 | Cancellation during persistence |
-| 10 | Persistence only after external completion |
+| Test Suite | Total Cases | Verification Status |
+|---|---:|---|
+| VIN validation | 43 | Reported passed |
+| Document aggregation | 20 | Reported passed |
+| Concurrency and cancellation | 10 | Reported passed |
+| REST API integration | 18 | Execution pending |
+| Total automated tests | 91 | 73 reported passed |
+
+The developer reported successful execution
+of all 73 unit tests.
+
+The REST API integration suite introduces
+18 additional test cases.
+
+Expected cumulative automated tests:
+
+91.
+
+Actual integration test results and code
+coverage will be recorded following execution.
+
+SQLite persistence and HTTP resilience
+integration tests remain pending.
 
 ### Engineering Review
 
@@ -1820,19 +1825,280 @@ and persistence coordination.
 The actual test results will be recorded after
 successful local execution.
 
-### Session 14 - Presentation and Assessment Submission
+---
 
-Planned activities:
+## Session 14 - REST API Integration Testing
 
-- Prepare video presentation.
-- Demonstrate application behaviour.
-- Explain architectural decisions.
-- Explain AI collaboration strategy.
-- Discuss challenges and corrections.
-- Present verified test results.
-- Prepare for technical follow-up questions.
+### Objective
+
+Verify the ASP.NET Core request pipeline,
+REST API contracts, controller activation,
+dependency injection and application behaviour
+through automated integration tests.
+
+### Previous Verification
+
+The developer reported successful execution
+of all 73 existing unit tests:
+
+- VIN validation: 43.
+- Document aggregation: 20.
+- Concurrency and cancellation: 10.
+
+### AI Assistance
+
+ChatGPT assisted with:
+
+- Integration test architecture.
+- WebApplicationFactory configuration.
+- Test project creation.
+- Dependency replacement.
+- Controlled external API responses.
+- HTTP response assertions.
+- JSON contract verification.
+- ProblemDetails verification.
+- OpenAPI verification.
+- Request correlation verification.
+- Test isolation and resource cleanup.
+
+### Technical Decisions
+
+- Create a separate integration test project.
+- Target .NET 10.
+- Use Microsoft.AspNetCore.Mvc.Testing.
+- Use WebApplicationFactory to host the real API.
+- Retain the actual controller and aggregation service.
+- Replace external API clients with Moq dependencies.
+- Replace the persistence repository with a mock.
+- Verify actual HTTP status codes.
+- Verify public JSON response contracts.
+- Verify readable enum serialization.
+- Verify ProblemDetails responses.
+- Verify request correlation headers.
+- Verify health endpoint behaviour.
+- Verify OpenAPI documentation.
+- Create isolated test factory instances.
+- Dispose test server and HTTP client resources.
+
+### Test Scenarios
+
+| No. | Scenario |
+|---:|---|
+| 1 | Successful unified document search |
+| 2 | Correct source identification |
+| 3 | Newest-first document sorting |
+| 4 | Lowercase VIN normalization |
+| 5 | Invalid VIN length |
+| 6 | Prohibited VIN character |
+| 7 | Unknown vehicle |
+| 8 | Sales API failure |
+| 9 | Service API failure |
+| 10 | Both external APIs fail |
+| 11 | External timeout |
+| 12 | Persistence failure tolerance |
+| 13 | Unexpected application exception |
+| 14 | Basic health endpoint |
+| 15 | OpenAPI specification |
+| 16 | Request correlation header |
+| 17 | Unknown API route |
+| 18 | Search history interaction |
+
+### Engineering Review
+
+Unit testing verifies isolated business logic.
+
+REST API integration testing verifies multiple
+real application components working together
+through the ASP.NET Core request pipeline.
+
+WebApplicationFactory enables HTTP request testing
+without manually starting the application processes.
+
+ConfigureTestServices replaces selected production
+dependencies with controlled test implementations.
+
+The integration tests retain real Application
+and API layer behaviour.
+
+The public JSON response is inspected directly
+to verify property names, response structure
+and enumeration serialization.
+
+Unexpected error handling is tested in a production
+environment configuration to verify that sensitive
+internal exception details are not returned.
+
+### Test Isolation
+
+Each test receives a separate factory instance,
+HTTP client and mock configuration.
+
+This prevents dependency setup and invocation
+history from leaking between tests.
+
+The approach introduces some host initialization
+overhead but simplifies isolation.
+
+### Verification
+
+- Previously reported passing unit tests: 73.
+- New REST integration tests: 18.
+- Expected cumulative automated tests: 91.
+- Integration test project creation: Pending.
+- Application test host startup: Pending.
+- Integration test execution: Pending.
+- Successful integration tests: Pending.
+- Failed integration tests: Pending.
+- Combined test execution: Pending.
+- Code coverage: Pending measurement.
+
+### Limitations
+
+These tests verify the real ASP.NET Core request
+pipeline and Application layer using controlled
+external dependencies.
+
+They do not independently verify:
+
+- Actual external HTTP transport.
+- Polly retry execution.
+- Actual timeout enforcement.
+- SQLite database writes.
+- EF Core migrations.
+- Network-level cancellation.
+- Production workload scalability.
+
+Actual SQLite persistence and HTTP resilience
+will be verified separately.
+
+### Outcome
+
+A REST API integration test suite was prepared
+to verify routing, dependency resolution,
+HTTP contracts, error handling, serialization
+and application integration behaviour.
+
+Actual execution results will be recorded before
+marking this session as verified.
+
 
 ---
+---
+
+## Session 15 - SQLite Persistence Integration Testing
+
+### Objective
+
+Verify actual SQLite database persistence,
+Entity Framework Core migrations, repository
+behaviour and database integrity constraints.
+
+### AI Assistance
+
+ChatGPT assisted with:
+
+- SQLite integration testing strategy.
+- Temporary database isolation.
+- Test database helper implementation.
+- Migration verification.
+- Repository integration tests.
+- Database constraint testing.
+- Duplicate primary key verification.
+- Persistence cancellation verification.
+- Test resource cleanup.
+
+### Technical Decisions
+
+- Use the actual SQLite database provider.
+- Use the actual SearchHistoryRepository.
+- Use the actual AppDbContext.
+- Apply existing EF Core migrations.
+- Create a unique temporary database per test.
+- Avoid accessing the application database.
+- Disable connection pooling for test databases.
+- Use separate write and read DbContext instances.
+- Use AsNoTracking for read-only verification.
+- Verify database-specific constraint failures.
+- Remove temporary database files after testing.
+
+### Test Scenarios
+
+| No. | Scenario |
+|---:|---|
+| 1 | Database migration execution |
+| 2 | Successful search persistence |
+| 3 | Partial search persistence |
+| 4 | Failed search persistence |
+| 5 | Multiple searches for the same VIN |
+| 6 | Persistence after reopening database connection |
+| 7 | Invalid VIN length constraint |
+| 8 | Negative document count constraint |
+| 9 | Negative duration constraint |
+| 10 | Unsupported search status constraint |
+| 11 | Duplicate primary key constraint |
+| 12 | Pre-cancelled persistence operation |
+
+### Engineering Review
+
+Repository mocks validate dependency interactions
+but cannot independently prove actual persistence.
+
+Real SQLite integration tests verify the actual
+database provider, schema migrations and
+relational constraints.
+
+Separate DbContext instances are used to ensure
+records are retrieved from persistent storage
+rather than an existing change tracker.
+
+Temporary database files provide isolation from
+application data and other test executions.
+
+Database constraints complement Application
+layer validation.
+
+Using a separate DbContext for duplicate primary
+key testing ensures the database detects the
+duplicate rather than EF Core change tracking.
+
+### Verification
+
+- Previously confirmed unit tests: 73.
+- REST API integration test cases: 18.
+- REST API integration results: Awaiting recorded output.
+- New SQLite integration test cases: 12.
+- Expected cumulative automated tests: 103.
+- Migration execution: Pending verification.
+- Database persistence: Pending verification.
+- Database constraints: Pending verification.
+- Cancellation behaviour: Pending verification.
+- Test database cleanup: Pending verification.
+- Code coverage: Pending measurement.
+
+### Limitations
+
+The SQLite tests use isolated local database files.
+
+The tests do not independently verify:
+
+- Production database scalability.
+- High-concurrency database writes.
+- Distributed database availability.
+- Database backup and recovery.
+- Cancellation of an already committed transaction.
+- Full HTTP-to-database end-to-end integration.
+
+HTTP resilience testing remains a separate activity.
+
+### Outcome
+
+A real database integration test suite was
+prepared to verify migrations, repository
+implementation, persisted records and
+database integrity.
+
+Actual execution results must be recorded
+before marking this session as verified.
 
 ## 20. Final Quality Criteria
 
