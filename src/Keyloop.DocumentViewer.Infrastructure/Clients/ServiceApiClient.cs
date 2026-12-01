@@ -6,12 +6,14 @@ using Keyloop.DocumentViewer.Domain.Enums;
 using Keyloop.DocumentViewer.Infrastructure.Configuration;
 using Keyloop.DocumentViewer.Infrastructure.Models;
 using Microsoft.Extensions.Options;
+using Polly.Timeout;
 
 namespace Keyloop.DocumentViewer.Infrastructure.Clients;
 
 public class ServiceApiClient : IServiceApiClient
 {
     private readonly HttpClient _httpClient;
+
     private readonly ExternalApiOptions _settings;
 
     public ServiceApiClient(
@@ -19,6 +21,7 @@ public class ServiceApiClient : IServiceApiClient
         IOptions<ExternalApiSettings> options)
     {
         _httpClient = httpClient;
+
         _settings = options.Value.Service;
     }
 
@@ -31,7 +34,7 @@ public class ServiceApiClient : IServiceApiClient
             $"api/service/documents/{Uri.EscapeDataString(vin)}" +
             $"?mode={Uri.EscapeDataString(_settings.Mode)}";
 
-        using var response = await _httpClient.GetAsync(
+        using var response = await SendRequestAsync(
             endpoint,
             cancellationToken);
 
@@ -71,5 +74,25 @@ public class ServiceApiClient : IServiceApiClient
                 CreatedAt = document.CreatedAt
             })
             .ToList();
+    }
+
+    private async Task<HttpResponseMessage> SendRequestAsync(
+        string endpoint,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _httpClient.GetAsync(
+                endpoint,
+                cancellationToken);
+        }
+        catch (TimeoutRejectedException exception)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            throw new TimeoutException(
+                "Service API request exceeded its timeout.",
+                exception);
+        }
     }
 }

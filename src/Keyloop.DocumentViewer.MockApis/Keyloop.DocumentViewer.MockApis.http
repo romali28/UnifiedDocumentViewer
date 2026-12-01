@@ -1,6 +1,45 @@
-@Keyloop.DocumentViewer.MockApis_HostAddress = http://localhost:5067
+@mockUrl = http://localhost:5101
+@validVin = 1HGCM82633A004352
+@unknownVin = 1HGCM82633A004353
 
-GET {{Keyloop.DocumentViewer.MockApis_HostAddress}}/weatherforecast/
+### Sales documents
+
+GET {{mockUrl}}/api/sales/documents/{{validVin}}
 Accept: application/json
 
-###
+### Service documents
+
+GET {{mockUrl}}/api/service/documents/{{validVin}}
+Accept: application/json
+
+### Unknown vehicle
+
+GET {{mockUrl}}/api/sales/documents/{{unknownVin}}
+
+### Sales failure
+
+GET {{mockUrl}}/api/sales/documents/{{validVin}}?mode=failure
+
+### Service failure
+
+GET {{mockUrl}}/api/service/documents/{{validVin}}?mode=failure
+
+### Sales timeout
+
+GET {{mockUrl}}/api/sales/documents/{{validVin}}?mode=timeout
+
+### Service timeout
+
+GET {{mockUrl}}/api/service/documents/{{validVin}}?mode=timeout
+
+### Empty Sales response
+
+GET {{mockUrl}}/api/sales/documents/{{validVin}}?mode=empty
+
+### Empty Service response
+
+GET {{mockUrl}}/api/service/documents/{{validVin}}?mode=empty
+
+### Unsupported simulation mode
+
+GET {{mockUrl}}/api/service/documents/{{validVin}}?mode=invalid

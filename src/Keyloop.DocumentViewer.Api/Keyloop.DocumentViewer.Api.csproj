@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Keyloop.DocumentViewer.Infrastructure\Keyloop.DocumentViewer.Infrastructure.csproj" />
+    <ProjectReference Include="..\Keyloop.DocumentViewer.Application\Keyloop.DocumentViewer.Application.csproj" />
   </ItemGroup>
 
 </Project>

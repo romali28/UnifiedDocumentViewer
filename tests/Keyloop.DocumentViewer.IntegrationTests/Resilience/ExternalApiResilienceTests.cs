@@ -808,4 +808,99 @@ public class ExternalApiResilienceTests
             1,
             handler.AttemptCount);
     }
+
+    // Test 21: Service API timeout translation.
+
+    [Fact]
+    public async Task ServiceClient_WhenBothAttemptsTimeOut_ThrowsTimeoutException()
+    {
+        int cancelledAttempts = 0;
+
+        using var handler =
+            new ControlledHttpMessageHandler(
+                async (attempt, request, token) =>
+                {
+                    try
+                    {
+                        await Task.Delay(
+                            Timeout.InfiniteTimeSpan,
+                            token);
+                    }
+                    catch (OperationCanceledException)
+                        when (token.IsCancellationRequested)
+                    {
+                        Interlocked.Increment(
+                            ref cancelledAttempts);
+
+                        throw;
+                    }
+
+                    return CreateSuccessfulResponse();
+                });
+
+        await using var host =
+            ResilienceTestHost.Create(
+                handler,
+                attemptTimeoutSeconds: 1,
+                totalTimeoutSeconds: 8);
+
+        var operation =
+            host.ServiceClient.GetDocumentsAsync(
+                ValidVin,
+                CancellationToken.None);
+
+        await Assert.ThrowsAsync<TimeoutException>(
+            () => operation.WaitAsync(TestSafetyTimeout));
+
+        Assert.True(operation.IsFaulted);
+
+        Assert.Equal(2, handler.AttemptCount);
+
+        Assert.Equal(
+            2,
+            Volatile.Read(ref cancelledAttempts));
+    }
+
+    // Test 22: Service API recovers after attempt timeout.
+
+    [Fact]
+    public async Task ServiceClient_WhenFirstAttemptTimesOut_RetriesAndRecovers()
+    {
+        using var handler =
+            new ControlledHttpMessageHandler(
+                async (attempt, request, token) =>
+                {
+                    if (attempt == 1)
+                    {
+                        await Task.Delay(
+                            Timeout.InfiniteTimeSpan,
+                            token);
+                    }
+
+                    return CreateSuccessfulResponse(
+                        id: "SER-001");
+                });
+
+        await using var host =
+            ResilienceTestHost.Create(
+                handler,
+                attemptTimeoutSeconds: 1,
+                totalTimeoutSeconds: 8);
+
+        var documents =
+            await host.ServiceClient.GetDocumentsAsync(
+                ValidVin,
+                CancellationToken.None)
+            .WaitAsync(TestSafetyTimeout);
+
+        var document = Assert.Single(documents);
+
+        Assert.Equal(
+            DocumentSource.Service,
+            document.Source);
+
+        Assert.Equal(2, handler.AttemptCount);
+    }
+
+
 }

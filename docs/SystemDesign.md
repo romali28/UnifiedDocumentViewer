@@ -17,7 +17,7 @@
 | Resilience | Microsoft HTTP Resilience and Polly |
 | Testing | xUnit and Moq |
 | Coverage | Coverlet and ReportGenerator |
-| Current Stage | Final Database Verification |
+| Current Stage | Final Repository Readiness |
 
 ---
 
@@ -54,23 +54,17 @@
 
 ### 1.1 Business Context
 
-Automotive dealerships use multiple applications
-to manage vehicle sales, service operations and
-related documents.
+Automotive dealerships use multiple applications to manage vehicle sales, service operations and related documents.
 
-Employees may need to access independent systems
-to retrieve information about a single vehicle.
+Employees may need to access independent systems to retrieve information about one vehicle.
 
-A unified retrieval service reduces this fragmented
-workflow.
+A unified retrieval service reduces this fragmented workflow.
 
 ### 1.2 Problem Statement
 
-Provide one VIN-based interface for retrieving
-documents from the Sales System and Service System.
+Provide one VIN-based interface for retrieving documents from the Sales System and Service System.
 
-The service must consolidate documents and identify
-their originating systems.
+The service consolidates document metadata and identifies the originating system.
 
 ### 1.3 Objective
 
@@ -120,10 +114,11 @@ The backend is the selected implementation layer.
 - Basic health monitoring.
 - OpenAPI.
 - HTTP client stub.
-- Unit and integration tests.
+- Unit and integration testing.
 - Code coverage.
-- Running-process smoke tests.
+- Running-process smoke testing.
 - Actual database verification.
+- Fresh clone verification.
 
 ### 2.3 Out of Scope
 
@@ -132,7 +127,7 @@ The backend is the selected implementation layer.
 - Real customer documents.
 - Document binary storage.
 - Document rendering.
-- Upload and deletion.
+- Document upload and deletion.
 - Production authentication and authorization.
 - Production cloud deployment.
 - Distributed caching.
@@ -140,7 +135,7 @@ The backend is the selected implementation layer.
 - VIN checksum verification.
 - Actual vehicle existence verification.
 - Formal production load testing.
-- Disaster recovery infrastructure.
+- Production disaster recovery.
 
 ---
 
@@ -161,7 +156,7 @@ The backend is the selected implementation layer.
 | FR-11 | Return HTTP 503 during total source failure |
 | FR-12 | Return successful empty collections |
 | FR-13 | Attempt persistent search history storage |
-| FR-14 | Preserve results during persistence failures |
+| FR-14 | Preserve results during history persistence failure |
 | FR-15 | Provide OpenAPI and HTTP examples |
 | FR-16 | Expose basic application health |
 | FR-17 | Propagate cancellation |
@@ -178,13 +173,11 @@ Documents are ordered by:
 
 ### 3.2 Partial Failure
 
-A failed source does not invalidate documents
-retrieved from the other source.
+A failed source does not invalidate documents retrieved from the other source.
 
 ### 3.3 Total Failure
 
-If both external sources fail, return HTTP 503
-with a Failed search outcome.
+If both external sources fail, return HTTP 503 with a Failed search outcome.
 
 ### 3.4 Persistence
 
@@ -207,7 +200,7 @@ Completed valid searches attempt to persist:
 - Execute independent external requests concurrently.
 - Use asynchronous HTTP communication.
 - Avoid unnecessary blocking.
-- Bound retry attempts.
+- Bound retries.
 - Record operation durations.
 
 ### 4.2 Reliability
@@ -219,7 +212,7 @@ Completed valid searches attempt to persist:
 
 ### 4.3 Maintainability
 
-- Separate component responsibilities.
+- Separate responsibilities.
 - Apply dependency inversion.
 - Externalize configuration.
 - Use explicit dependencies.
@@ -227,19 +220,19 @@ Completed valid searches attempt to persist:
 
 ### 4.4 Scalability
 
-- Use stateless API request processing.
-- Manage HTTP handler lifetimes.
-- Support future horizontal scaling.
-- Evaluate database concurrency limitations.
+- Stateless API request processing.
+- Managed HTTP handler lifetimes.
+- Future horizontal scaling.
+- Appropriate database selection for production.
 
 ### 4.5 Testability
 
-- Use replaceable dependency interfaces.
-- Provide deterministic failure simulation.
-- Verify actual HTTP contracts.
-- Verify relational persistence.
-- Verify resilience policies.
-- Inspect actual test discovery and coverage.
+- Replaceable dependency interfaces.
+- Deterministic failure simulation.
+- Actual REST contract verification.
+- Relational persistence verification.
+- Actual resilience policy verification.
+- Test discovery and coverage inspection.
 
 ### 4.6 Observability
 
@@ -252,19 +245,24 @@ Completed valid searches attempt to persist:
 
 ### 4.7 Security
 
-- Validate VIN input.
-- Validate external metadata.
-- Use synthetic development data.
-- Avoid unnecessary sensitive logging.
-- Keep secrets outside source control.
-- Use standardized error responses.
+- VIN validation.
+- External response validation.
+- Synthetic development data.
+- Restricted sensitive logging.
+- Secrets outside source control.
+- Standardized error responses.
 
 ### 4.8 Portability
 
-Local deployment requires .NET 10, SQLite
-and standard NuGet dependencies.
+Local execution requires .NET 10, SQLite and standard NuGet dependencies.
 
 No separate database server is required.
+
+### 4.9 Reproducibility
+
+The repository should support independent restoration, compilation, database initialization, testing and execution.
+
+Committed migrations replace dependency on an existing local database.
 
 ---
 
@@ -272,8 +270,7 @@ No separate database server is required.
 
 ### 5.1 VIN Format
 
-A normalized VIN contains exactly 17 permitted
-alphanumeric characters.
+A normalized VIN contains exactly 17 permitted alphanumeric characters.
 
 I, O and Q are prohibited.
 
@@ -283,20 +280,17 @@ Surrounding whitespace is removed.
 
 Malformed internal characters are not repaired.
 
-VIN format validation does not establish checksum
-validity or actual vehicle existence.
+VIN format validation does not establish checksum validity or vehicle existence.
 
 ### 5.2 External Contract
 
 External systems return document metadata.
 
-Document binary retrieval is outside the selected
-assessment implementation.
+Document binary retrieval is outside the selected implementation.
 
 ### 5.3 Document Identity
 
-External document identifiers are assumed unique
-within their originating systems.
+Document identifiers are assumed unique within their originating systems.
 
 Logical identity consists of source and document ID.
 
@@ -310,23 +304,19 @@ Documents are retrieved on demand.
 
 ### 5.5 Partial Success
 
-Partial business success returns HTTP 200 with
-PartialSuccess and failed source information.
+Partial business success returns HTTP 200 with PartialSuccess and failed source information.
 
-HTTP 206 is not used because it represents HTTP
-partial-content semantics.
+HTTP 206 represents HTTP partial-content semantics and is not used.
 
 ### 5.6 Empty Results
 
-Successful empty responses are valid outcomes.
+Successful empty responses are valid business outcomes.
 
 ### 5.7 Supporting Persistence
 
-Search history is supporting operational data,
-not mandatory compliance audit storage.
+Search history is supporting operational data, not mandatory compliance audit storage.
 
-A history write failure does not invalidate
-successfully retrieved documents.
+A history write failure does not invalidate successfully retrieved documents.
 
 ### 5.8 Mock Deployment
 
@@ -336,7 +326,7 @@ The two logical external systems share MockApis.
 
 ### 5.9 Client Stub
 
-The selected backend implementation provides:
+The backend implementation provides:
 
 - HTTP request examples.
 - OpenAPI.
@@ -361,7 +351,7 @@ http://localhost:5100
 |---|---|---|
 | vin | string | Yes |
 
-### 6.3 Response Model
+### 6.3 Response
 
 | Property | Type |
 |---|---|
@@ -411,7 +401,7 @@ Illustrative reduced dataset:
 }
 ```
 
-The normal configured sample contains six documents.
+The normal configured dataset contains six documents.
 
 ### 6.6 Partial Success Example
 
@@ -437,7 +427,7 @@ Illustrative reduced dataset:
 }
 ```
 
-### 6.7 Total Failure Example
+### 6.7 Total Failure
 
 HTTP 503.
 
@@ -452,7 +442,7 @@ HTTP 503.
 }
 ```
 
-### 6.8 Empty Result Example
+### 6.8 Empty Result
 
 HTTP 200.
 
@@ -467,7 +457,7 @@ HTTP 200.
 }
 ```
 
-### 6.9 Invalid VIN Example
+### 6.9 Invalid VIN
 
 HTTP 400.
 
@@ -481,8 +471,7 @@ Illustrative ProblemDetails response:
 }
 ```
 
-Additional ProblemDetails properties may be included
-by ASP.NET Core.
+Additional ProblemDetails properties may be included.
 
 ### 6.10 HTTP Mapping
 
@@ -493,7 +482,7 @@ by ASP.NET Core.
 | Empty success | 200 |
 | Invalid VIN | 400 |
 | Unknown route | 404 |
-| Total source failure | 503 |
+| Total failure | 503 |
 | Unexpected exception | 500 |
 
 ### 6.11 Health
@@ -514,9 +503,7 @@ Response header:
 
 X-Trace-Id
 
-The corrective middleware design uses
-Response.OnStarting to preserve correlation
-during handled errors.
+The corrective middleware design uses Response.OnStarting to preserve correlation for normal and handled error responses.
 
 ---
 
@@ -530,16 +517,16 @@ during handled errors.
 | Clean Architecture | Separation and testability |
 | SQLite | Persistent local storage |
 | EF Core | Relational mapping and migrations |
-| IHttpClientFactory | Managed HTTP handler lifetimes |
+| IHttpClientFactory | Managed handler lifetimes |
 | Task.WhenAll | Concurrent I/O coordination |
 | Polly | Configurable resilience |
 | ILogger | Structured logging |
 | System.Diagnostics.Metrics | Application metrics |
-| ActivitySource | Tracing instrumentation |
+| ActivitySource | Custom tracing |
 | xUnit | Automated tests |
 | Moq | Dependency isolation |
-| WebApplicationFactory | Actual REST pipeline tests |
-| Controlled HTTP transport | Actual resilience tests |
+| WebApplicationFactory | Actual REST pipeline testing |
+| Controlled HTTP transport | Actual resilience verification |
 | Coverlet | Coverage collection |
 | ReportGenerator | Combined coverage reporting |
 | Git and GitHub | Source control |
@@ -551,9 +538,9 @@ during handled errors.
 |---|---|---|
 | Controllers | Minimal APIs | Explicit endpoint responsibilities |
 | Clean Architecture | Single project | Independent testing |
-| SQLite | SQL Server | Local deployment simplicity |
+| SQLite | SQL Server | Local simplicity |
 | REST | GraphQL | Sufficient query requirements |
-| Concurrent retrieval | Sequential retrieval | Reduced external waiting |
+| Concurrent retrieval | Sequential retrieval | Reduced waiting |
 | Polly | Manual retries | Composable strategies |
 | Built-in logging | Serilog | Sufficient functionality |
 | Live retrieval | Cached documents | Avoid stale metadata |
@@ -565,13 +552,13 @@ during handled errors.
 
 ### 8.1 Approach
 
-Lightweight Clean Architecture separates HTTP
-presentation, business logic, Domain models
-and Infrastructure.
+Lightweight Clean Architecture separates HTTP presentation, Application logic, Domain models and Infrastructure.
 
 Application depends on interfaces.
 
 Infrastructure provides concrete implementations.
+
+Dependency injection connects these contracts.
 
 ### 8.2 Architecture Diagram
 
@@ -622,7 +609,7 @@ Responsibilities:
 - HTTP endpoints.
 - Request validation.
 - HTTP status mapping.
-- Serialization.
+- JSON serialization.
 - Error handling.
 - Dependency injection composition.
 - OpenAPI.
@@ -638,8 +625,7 @@ Responsibilities:
 - External dependency interfaces.
 - Concurrent retrieval.
 - Independent source handling.
-- Aggregation.
-- Sorting.
+- Aggregation and sorting.
 - Search history coordination.
 - Metrics and tracing.
 
@@ -652,7 +638,7 @@ Components:
 - DocumentSource.
 - SearchStatus.
 
-The Domain remains independent of Infrastructure.
+Domain remains independent of Infrastructure.
 
 ### 8.6 Infrastructure Layer
 
@@ -732,7 +718,7 @@ sequenceDiagram
     end
 
     D->>D: Aggregate and sort
-    D->>R: Persist search history
+    D->>R: Persist history
     R->>DB: SaveChangesAsync
     DB-->>R: Persistence outcome
     R-->>D: Complete
@@ -782,9 +768,9 @@ sequenceDiagram
 7. Execute resilience strategies.
 8. Handle expected failures independently.
 9. Await Task.WhenAll.
-10. Determine search status.
+10. Determine overall status.
 11. Consolidate and sort documents.
-12. Construct search history.
+12. Construct history.
 13. Attempt persistence.
 14. Record telemetry.
 15. Return HTTP response.
@@ -799,8 +785,7 @@ sequenceDiagram
 | SalesApiClient | Transient typed client |
 | ServiceApiClient | Transient typed client |
 
-ValidateScopes and ValidateOnBuild help identify
-invalid dependency registrations.
+ValidateScopes and ValidateOnBuild help identify incorrect registrations.
 
 ---
 
@@ -836,8 +821,8 @@ VehicleDocument is not persisted locally.
 | Property | Type | Purpose |
 |---|---|---|
 | Id | Guid | Unique search identity |
-| Vin | string | Normalized vehicle identifier |
-| SearchedAt | DateTimeOffset | Search initiation timestamp |
+| Vin | string | Normalized VIN |
+| SearchedAt | DateTimeOffset | Search initiation |
 | TotalDocuments | int | Retrieved document count |
 | Status | SearchStatus | Overall outcome |
 | SalesSucceeded | bool | Sales outcome |
@@ -854,7 +839,7 @@ VehicleDocument is not persisted locally.
 
 SQLite stores numeric values.
 
-The REST API serializes readable status strings.
+The public API serializes readable strings.
 
 ### 9.6 Domain Diagram
 
@@ -916,7 +901,7 @@ External documents are not stored locally.
 
 No document foreign key relationships are required.
 
-### 9.8 Database Constraints
+### 9.8 Constraints
 
 - Unique primary key.
 - Required VIN.
@@ -949,9 +934,9 @@ EF Core migration history is stored in:
 
 __EFMigrationsHistory
 
-Migration files and the model snapshot are committed.
+Migration files and model snapshot are included in source control.
 
-Generated database files are excluded from Git.
+Generated databases are excluded.
 
 ### 9.11 Database Location
 
@@ -959,21 +944,19 @@ Connection string:
 
 Data Source=documentviewer.db
 
-Relative paths are resolved against API content root.
+Relative paths are resolved against the API content root.
 
-Expected database path:
+Expected location:
 
 src/Keyloop.DocumentViewer.Api/documentviewer.db
 
 ### 9.12 Persistence Ordering
 
-Both external operations finish before the
-history write is attempted.
+Both external operations complete before persistence.
 
 AppDbContext is scoped and is not thread-safe.
 
-External retrieval does not independently write
-through the shared database context.
+External retrieval operations do not independently write through the same database context.
 
 ### 9.13 Persistence Failure Handling
 
@@ -983,16 +966,13 @@ Successfully retrieved documents remain available.
 
 Caller cancellation propagates.
 
-Broad persistence exception handling can conceal
-unexpected repository defects and remains an
-explicit design trade-off.
+Broad persistence exception handling can conceal unexpected repository defects and is an explicit assessment trade-off.
 
 ### 9.14 Database Scalability
 
-SQLite is suitable for local assessment execution.
+SQLite is appropriate for local assessment use.
 
-Production considerations include concurrent writes,
-multi-instance deployment, backup and recovery.
+Production considerations include concurrent writes, multi-instance deployment, backup and recovery.
 
 Potential alternatives:
 
@@ -1000,28 +980,7 @@ Potential alternatives:
 - SQL Server.
 - Azure SQL Database.
 
-### 9.15 Actual Database Verification
-
-Isolated SQLite integration tests verify real
-relational behaviour.
-
-Final running-process database verification inspects
-the actual application database.
-
-The verification procedure checks:
-
-- Schema.
-- Applied migrations.
-- Indexes.
-- Search status consistency.
-- Source outcome flags.
-- Document counts.
-- VIN normalization.
-- Invalid request exclusion.
-- Persistence across restart.
-- SQLite integrity.
-
-### 9.16 Business Consistency Rules
+### 9.15 Business Consistency
 
 | Status | Sales | Service | Documents |
 |---|---:|---:|---|
@@ -1030,13 +989,11 @@ The verification procedure checks:
 | PartialSuccess | 1 | 0 | Non-negative |
 | Failed | 0 | 0 | 0 |
 
-These rules are enforced by Application business
-logic and checked through database inspection.
+Application logic establishes these outcomes.
 
-Not every rule is independently enforced by
-a database CHECK constraint.
+Not every rule is independently enforced by a database CHECK constraint.
 
-### 9.17 Schema Inspection Queries
+### 9.16 Schema Inspection
 
 ```sql
 SELECT name
@@ -1051,7 +1008,7 @@ SELECT *
 FROM __EFMigrationsHistory;
 ```
 
-### 9.18 Search History Inspection
+### 9.17 Search History Inspection
 
 ```sql
 SELECT
@@ -1073,7 +1030,7 @@ ORDER BY SearchedAt DESC
 LIMIT 30;
 ```
 
-### 9.19 Search Outcome Summary
+### 9.18 Search Outcome Summary
 
 ```sql
 SELECT
@@ -1092,10 +1049,11 @@ SELECT
 FROM SearchHistories;
 ```
 
-The summary includes simulated failure and timeout
-searches and is not a formal performance benchmark.
+The summary includes simulated failures and timeouts.
 
-### 9.20 Business Consistency Query
+It is not a formal performance benchmark.
+
+### 9.19 Business Consistency Query
 
 ```sql
 SELECT *
@@ -1131,29 +1089,19 @@ WHERE
     );
 ```
 
-Expected result:
+Expected: zero inconsistent rows.
 
-Zero inconsistent rows.
-
-### 9.21 Invalid VIN Persistence Verification
+### 9.20 Invalid Request Verification
 
 Record the existing history count.
 
-```sql
-SELECT COUNT(*)
-FROM SearchHistories;
-```
+Execute invalid VIN requests.
 
-Execute an invalid VIN search.
+Expected HTTP status: 400.
 
-Expected HTTP response: 400.
+Verify the history count remains unchanged when no other searches execute.
 
-Execute the count query again.
-
-Expected: unchanged record count, provided no
-other searches execute during the verification.
-
-### 9.22 Valid Search Persistence Verification
+### 9.21 Valid Request Verification
 
 Record the existing history count.
 
@@ -1164,14 +1112,14 @@ Expected:
 - HTTP 200.
 - Six documents.
 - Normalized VIN.
-- Exactly one additional history record.
+- One additional history record.
 
-### 9.23 Restart Persistence Verification
+### 9.22 Restart Verification
 
 ```mermaid
 flowchart TD
     SEARCH["Valid search"]
-    WRITE["Persist search history"]
+    WRITE["Persist history"]
     DB[("SQLite file")]
     STOP["Stop API"]
     START["Restart API"]
@@ -1187,9 +1135,9 @@ flowchart TD
     NEW --> WRITE
 ```
 
-Existing records must remain available after restart.
+Existing records should survive restart.
 
-### 9.24 Integrity Verification
+### 9.23 Integrity Verification
 
 ```sql
 PRAGMA integrity_check;
@@ -1199,8 +1147,29 @@ Expected:
 
 ok
 
-Actual integrity and persistence verification
-results remain pending recorded evidence.
+### 9.24 Reported Database Verification
+
+| Check | Result |
+|---|---|
+| Database exists | Passed |
+| SearchHistories exists | Passed |
+| Migration applied | Passed |
+| VIN index exists | Passed |
+| Successful records | Passed |
+| Partial records | Passed |
+| Failed records | Passed |
+| Empty successful records | Passed |
+| Business consistency | Passed |
+| Invalid VIN exclusion | Passed |
+| Valid record creation | Passed |
+| VIN normalization | Passed |
+| Restart persistence | Passed |
+| SQLite integrity | Passed |
+| Database Git exclusion | Passed |
+
+Total: 15 of 15 developer-reported checks passed.
+
+Raw SQL output has not been independently inspected.
 
 ---
 
@@ -1217,16 +1186,15 @@ JSON console logs use UTC timestamps.
 Events include:
 
 - Search initiation.
-- Source operation initiation.
-- Source completion.
+- External request initiation.
+- External operation completion.
 - Source failure.
 - Search outcome.
 - Document count.
 - Duration.
 - Persistence failure.
 
-Full VIN values are not intentionally included
-in custom application logs.
+Complete VIN values are not intentionally recorded in custom application logs.
 
 Framework diagnostics require further privacy review.
 
@@ -1260,9 +1228,9 @@ Duration values use milliseconds.
 
 Metric labels use bounded status and source values.
 
-VINs are not metric labels.
+VIN values are not metric labels.
 
-### 10.5 Custom Tracing
+### 10.5 Tracing
 
 ActivitySource:
 
@@ -1282,8 +1250,7 @@ flowchart TD
     SEARCH --> PERSIST
 ```
 
-An interested listener is required to collect
-custom activities.
+An interested listener is required.
 
 Centralized telemetry export is not configured.
 
@@ -1291,25 +1258,22 @@ Centralized telemetry export is not configured.
 
 GET /health
 
-Basic application availability only.
+Basic application availability.
 
-Database and external dependency readiness are
-not independently checked.
+Database and external dependency readiness are not independently checked.
 
-### 10.7 Observed Runtime Example
+### 10.7 Runtime Observation
 
 | Measurement | Value |
 |---|---:|
 | Sales duration | 1133 ms |
 | Service duration | 1295 ms |
 | Overall duration | 2732 ms |
-| Retrieved documents | 6 |
+| Documents | 6 |
 
-These values describe one runtime execution,
-not formal benchmark results.
+These values describe one observed execution rather than benchmark results.
 
-SearchHistory.DurationMs is captured before
-persistence.
+SearchHistory.DurationMs is captured before persistence.
 
 Overall logged duration includes attempted persistence.
 
@@ -1338,7 +1302,7 @@ Task.WhenAll coordinates completion.
 
 Task.Run is unnecessary for asynchronous HTTP I/O.
 
-### 11.2 Theoretical Latency Benefit
+### 11.2 Theoretical Latency
 
 Sales mock delay: 800 ms.
 
@@ -1350,19 +1314,18 @@ Concurrent waiting: 1200 ms.
 
 Theoretical reduction: 40 percent.
 
-This excludes initialization, network overhead,
-application processing and persistence.
+This excludes initialization, network overhead, Application processing and persistence.
 
 It is not a measured production improvement.
 
-### 11.3 Expected Failures
+### 11.3 Expected External Failures
 
 - HttpRequestException.
 - TimeoutException.
 - Independent OperationCanceledException.
 - JsonException.
 
-Expected source failures are handled independently.
+Expected failures are handled independently.
 
 Unexpected programming exceptions propagate.
 
@@ -1372,11 +1335,10 @@ CancellationToken propagates through:
 
 - Controller.
 - Application.
-- External clients.
+- HTTP clients.
 - Repository.
 
-Caller cancellation is not converted into
-ordinary external unavailability.
+Caller cancellation is not treated as ordinary external unavailability.
 
 ### 11.5 Timeout Strategy
 
@@ -1385,14 +1347,11 @@ ordinary external unavailability.
 | Attempt timeout | 3 seconds |
 | Total pipeline timeout | 8 seconds |
 
-HttpClient.Timeout is disabled to avoid competing
-timeout strategies.
+HttpClient.Timeout is disabled to avoid competing timeout strategies.
 
-The resilience pipeline timeout does not guarantee
-a strict end-to-end controller deadline.
+The resilience pipeline timeout does not guarantee a strict end-to-end deadline.
 
-Response buffering, deserialization, aggregation
-and persistence are not all covered by this timeout.
+Response buffering, deserialization, aggregation and persistence are not all covered by this timeout.
 
 ### 11.6 Retry Strategy
 
@@ -1411,13 +1370,11 @@ Retryable outcomes:
 - HTTP 503.
 - HTTP 504.
 
-Initial delay: 200 ms.
+Initial delay: 200 milliseconds.
 
-Exponential backoff, jitter and Retry-After
-support are enabled.
+Exponential backoff, jitter and Retry-After are enabled.
 
-Permanent client errors, caller cancellation
-and malformed JSON are not retried.
+Permanent client errors, caller cancellation and malformed JSON are not retried.
 
 ### 11.7 Resilience Pipeline
 
@@ -1437,40 +1394,32 @@ flowchart TD
 
 ### 11.8 Timeout Consistency
 
-Source review identified inconsistent exception
-translation between SalesApiClient and ServiceApiClient.
+Source review identified inconsistent timeout translation between SalesApiClient and ServiceApiClient.
 
-The corrective design translates Polly-specific
-timeouts into standard TimeoutException in both clients.
+The corrective design translates Polly-specific timeout exceptions into standard TimeoutException in both clients.
 
-Two additional Service timeout regression tests
-were proposed.
+Two additional Service timeout regression tests were proposed.
 
 ### 11.9 Deterministic Sorting
 
-Document identifier sorting uses StringComparer.Ordinal
-in the corrective design.
+Document identifier sorting uses StringComparer.Ordinal in the corrective implementation.
 
 ### 11.10 Error Handling
 
-ASP.NET Core exception middleware provides
-standardized error responses.
+ASP.NET Core exception middleware provides standardized error responses.
 
-Internal exception details are not intended to
-be exposed to clients.
+Internal exception details should not be exposed.
 
 ### 11.11 Correlation
 
-Response.OnStarting registers X-Trace-Id before
-the response begins.
+Response.OnStarting registers X-Trace-Id before the response begins.
 
-An existing error integration test is extended
-to verify the correlation header.
+An existing error integration test is extended to verify the correlation header.
 
 ### 11.12 Security Controls
 
 - Strict VIN validation.
-- External response validation.
+- External metadata validation.
 - EF Core persistence.
 - Database constraints.
 - Bounded retries.
@@ -1483,21 +1432,21 @@ to verify the correlation header.
 
 Final checks include:
 
-- Hardcoded credential inspection.
+- Credential inspection.
 - NuGet vulnerability inspection.
 - Database artifact exclusion.
 - Generated artifact exclusion.
 - Configuration inspection.
 - Error response verification.
 
-Final results remain subject to confirmation.
+Final scan outputs require confirmation.
 
 ### 11.14 Production Requirements
 
 - HTTPS.
 - Authentication.
 - Authorization.
-- Restricted hosts.
+- Restricted host configuration.
 - Trusted external endpoints.
 - Secret management.
 - Rate limiting.
@@ -1506,8 +1455,7 @@ Final results remain subject to confirmation.
 - Security monitoring.
 - Full request deadline enforcement.
 
-The assessment is not a fully hardened
-production deployment.
+The assessment is not a fully hardened production deployment.
 
 ---
 
@@ -1519,16 +1467,11 @@ Use generative AI while retaining developer ownership.
 
 ### 12.2 Contributions
 
-AI assisted with requirements, architecture,
-implementation, debugging, testing, coverage,
-source review, security review, database inspection
-and documentation.
+AI assisted with requirements, architecture, implementation, debugging, tests, coverage, source inspection, security review, database inspection and repository readiness planning.
 
 ### 12.3 Verification
 
-Proposals are evaluated through compilation,
-runtime execution, automated tests, source
-inspection and verification artifacts.
+Proposals are evaluated through compilation, runtime execution, automated tests, source inspection and generated verification artifacts.
 
 ### 12.4 Engineering Corrections
 
@@ -1543,15 +1486,13 @@ Identified issues included:
 
 ### 12.5 Developer Ownership
 
-The developer is responsible for understanding,
-reviewing, executing and explaining the solution.
+The developer is responsible for understanding, reviewing, executing and explaining the solution.
 
 ### 12.6 Collaboration Evidence
 
-AI-Collaboration.md documents development sessions.
+AI-Collaboration.md records development sessions.
 
-README.md will contain the required dedicated
-AI Collaboration Narrative.
+README.md will contain the required dedicated AI Collaboration Narrative.
 
 ---
 
@@ -1561,7 +1502,7 @@ AI Collaboration Narrative.
 
 ```mermaid
 flowchart TD
-    E2E["Running-process and Database Verification"]
+    E2E["Running-process and Fresh Clone Verification"]
     INT["Integration Tests"]
     UNIT["Unit Tests"]
 
@@ -1603,12 +1544,11 @@ Twenty intended scenarios cover:
 - Normalization.
 - History outcomes.
 - Persistence failure.
-- External timeout.
+- Timeout handling.
 - Invalid JSON.
 - Unexpected exception propagation.
 
-These tests were missing from the uploaded source
-snapshot and were proposed for restoration.
+The tests were missing from the uploaded source snapshot and were proposed for restoration.
 
 ### 13.5 Concurrency Tests
 
@@ -1625,15 +1565,13 @@ Ten cases covering:
 - Persistence cancellation.
 - Persistence ordering.
 
-TaskCompletionSource controls operation timing
-without relying on machine performance.
+TaskCompletionSource controls operation timing.
 
 ### 13.6 REST Integration
 
-WebApplicationFactory hosts the real API.
+WebApplicationFactory hosts the actual API.
 
-Actual controller, middleware and Application
-logic remain active.
+Controller, middleware and Application logic remain active.
 
 External clients and repository are replaced.
 
@@ -1641,21 +1579,17 @@ Expected count: 18 tests.
 
 ### 13.7 SQLite Integration
 
-Temporary file-backed databases use actual
-migrations and repository implementation.
+Temporary file-backed databases use actual migrations and repository implementation.
 
 Expected count: 12 tests.
 
-Coverage includes successful, partial and failed
-records, reopened connections, repeated searches,
-database constraints and cancellation.
+Coverage includes history outcomes, reopened connections, repeated searches, database constraints and cancellation.
 
 ### 13.8 HTTP Resilience Integration
 
-The real typed clients and Polly policies remain
-active.
+Actual typed clients and Polly policies remain active.
 
-Only the primary HTTP transport is replaced.
+Only primary HTTP transport is replaced.
 
 ```mermaid
 flowchart TD
@@ -1679,7 +1613,7 @@ flowchart TD
 
 Initial count: 20 cases.
 
-Additional regression scenarios:
+Additional scenarios:
 
 - Service timeout exhaustion.
 - Service timeout recovery.
@@ -1698,20 +1632,19 @@ Corrected expected count: 22.
 | HTTP resilience | 20 | 22 |
 | Total | 103 | 125 |
 
-Earlier development milestones reported 123 tests.
+Earlier milestones reported 123 tests.
 
 The uploaded snapshot contained 103 passing tests.
 
 The corrected target is 125.
 
-Actual final execution remains pending confirmation.
+Final execution requires confirmation.
 
 ### 13.10 Coverage Tools
 
 Coverlet collects execution coverage.
 
-ReportGenerator merges the unit and integration
-Cobertura files.
+ReportGenerator merges unit and integration Cobertura reports.
 
 Configuration:
 
@@ -1726,7 +1659,7 @@ coverlet.runsettings
 | Application line coverage | 90% |
 | Aggregation line coverage | 95% |
 
-These are internal targets.
+These are internal targets, not official assessment requirements.
 
 ### 13.12 Uploaded Coverage Baseline
 
@@ -1752,18 +1685,15 @@ These are internal targets.
 
 MockApis was absent from the report.
 
-Duplicated coverage attachments were merged in
-the uploaded baseline.
+Duplicated coverage attachments were merged in the baseline.
 
 A fresh report is required for corrected results.
 
 ### 13.14 Coverage Limitations
 
-Coverage percentages do not guarantee correctness.
+Coverage does not guarantee correctness.
 
-Potential gaps include external response validation,
-configuration validation, metric values, activity
-attributes and mock simulation endpoints.
+Potential gaps include external response validation, configuration validation, metric values, activity attributes and mock simulation endpoints.
 
 ### 13.15 Smoke Test Matrix
 
@@ -1787,43 +1717,46 @@ attributes and mock simulation endpoints.
 | Service empty | 200 | 3 |
 | Both empty | 200 | 0 |
 | Mock process stopped | 503 | 0 |
-| Recovery after restart | 200 | 6 |
+| Recovery | 200 | 6 |
 | Restore configuration | N/A | N/A |
 
-Actual smoke test results remain pending recording.
+Individual final HTTP execution artifacts remain pending.
 
-### 13.16 Actual Database Verification Matrix
+### 13.16 Database Verification
 
-| Check | Expected |
-|---|---|
-| Database file | Exists |
-| SearchHistories table | Exists |
-| InitialCreate migration | Applied |
-| VIN index | Exists |
-| Successful records | Correct |
-| Partial records | Correct |
-| Failed records | Correct |
-| Empty successful records | Correct |
-| Business consistency | Zero inconsistent rows |
-| Invalid VIN | No new record |
-| Valid VIN | One new record |
-| Normalized VIN | Uppercase |
-| Restart persistence | Existing records retained |
-| SQLite integrity | ok |
-| Git exclusion | No tracked database |
+Fifteen database verification checks were marked passed by the developer.
 
-Actual database verification results remain
-pending recorded evidence.
+These include schema, migrations, consistency, valid and invalid request behaviour, normalization, restart persistence, integrity and Git exclusion.
 
-### 13.17 Testing Limitations
+### 13.17 Fresh Clone Verification
+
+The repository should be cloned into a new directory.
+
+Verification covers:
+
+- Repository accessibility.
+- Dependency restoration.
+- Release build.
+- Automated test execution.
+- Clean database creation.
+- MockApis startup.
+- Main API startup.
+- Normal and invalid searches.
+- OpenAPI and health.
+- Search history persistence.
+- Clean Git status after execution.
+
+Actual fresh clone results require confirmation.
+
+### 13.18 Testing Limitations
 
 Current tests do not independently establish:
 
 - Production DNS and TLS behaviour.
-- Real external system availability.
+- Real external availability.
 - Production throughput.
 - High-concurrency database performance.
-- Full response-body timeout coverage.
+- Complete response-body timeout coverage.
 - Strict controller deadlines.
 - Complete production security.
 - Backup and disaster recovery.
@@ -1852,7 +1785,7 @@ GET /api/service/documents/{vin}
 
 Normal delay: 1200 ms.
 
-### 14.4 Response Model
+### 14.4 External Response
 
 | Property | Type |
 |---|---|
@@ -1861,7 +1794,7 @@ Normal delay: 1200 ms.
 | name | string |
 | createdAt | datetime |
 
-### 14.5 Dataset
+### 14.5 Synthetic Dataset
 
 Sample VIN:
 
@@ -1880,7 +1813,7 @@ Unknown VIN:
 
 1HGCM82633A004353
 
-### 14.6 Modes
+### 14.6 Simulation Modes
 
 | Mode | Behaviour |
 |---|---|
@@ -1909,9 +1842,9 @@ Unknown VIN:
 
 Both logical systems share one process.
 
-Stopping MockApis makes both sources unavailable.
+Stopping MockApis makes both systems unavailable.
 
-Independent failures are simulated through modes.
+Independent failures are simulated through configuration modes.
 
 ---
 
@@ -1950,15 +1883,13 @@ Independent failures are simulated through modes.
 - Absolute HTTP or HTTPS URLs.
 - Positive attempt timeouts.
 - Total timeout not less than attempt timeout.
-- Supported retry count.
+- Supported retry counts.
 - Positive retry delay.
 - Supported simulation modes.
 
 ### 15.3 Test Configuration
 
-Typical isolated HTTP test settings:
-
-| Setting | Local | Test |
+| Setting | Local | Typical Test |
 |---|---:|---:|
 | Attempt timeout | 3s | 1s |
 | Total timeout | 8s | 8s |
@@ -1978,7 +1909,6 @@ Restart the main API after changing simulation modes.
 
 ```powershell
 Remove-Item Env:ExternalApis__Sales__Mode -ErrorAction SilentlyContinue
-
 Remove-Item Env:ExternalApis__Service__Mode -ErrorAction SilentlyContinue
 ```
 
@@ -2048,8 +1978,7 @@ KeyLoopAssignment/
 |-- README.md
 ```
 
-Generated databases, compiled binaries and coverage
-artifacts are excluded from this structure.
+Generated databases, compiled binaries and coverage artifacts are excluded from this simplified structure.
 
 ---
 
@@ -2077,13 +2006,21 @@ dotnet restore
 dotnet build --configuration Release
 ```
 
-### 17.3 Apply Migrations
+### 17.3 EF Core CLI
+
+If required:
 
 ```powershell
-dotnet ef database update --project src/Keyloop.DocumentViewer.Infrastructure --startup-project src/Keyloop.DocumentViewer.Api
+dotnet tool install --global dotnet-ef --version "10.0.*"
 ```
 
-### 17.4 Start MockApis
+### 17.4 Apply Migrations
+
+```powershell
+dotnet ef database update --project src/Keyloop.DocumentViewer.Infrastructure --startup-project src/Keyloop.DocumentViewer.Api --configuration Release
+```
+
+### 17.5 Start MockApis
 
 Terminal 1:
 
@@ -2093,7 +2030,7 @@ $env:ASPNETCORE_ENVIRONMENT = "Development"
 dotnet run --project src/Keyloop.DocumentViewer.MockApis --configuration Release --no-build --no-launch-profile --urls http://localhost:5101
 ```
 
-### 17.5 Start Main API
+### 17.6 Start Main API
 
 Terminal 2:
 
@@ -2103,7 +2040,7 @@ $env:ASPNETCORE_ENVIRONMENT = "Development"
 dotnet run --project src/Keyloop.DocumentViewer.Api --configuration Release --no-build --no-launch-profile --urls http://localhost:5100
 ```
 
-### 17.6 Deployment Diagram
+### 17.7 Deployment Diagram
 
 ```mermaid
 flowchart TD
@@ -2113,7 +2050,7 @@ flowchart TD
         API["Main API - 5100"]
         MOCK["MockApis - 5101"]
         DB[("documentviewer.db")]
-        VIEWER["SQLite Query Client"]
+        VIEWER["SQLite Client"]
         MONITOR["Diagnostic Tools"]
     end
 
@@ -2124,7 +2061,7 @@ flowchart TD
     MONITOR -.-> API
 ```
 
-### 17.7 Search Examples
+### 17.8 Search Examples
 
 ```powershell
 curl.exe -i http://localhost:5100/api/vehicles/1HGCM82633A004352/documents
@@ -2134,7 +2071,7 @@ curl.exe -i http://localhost:5100/api/vehicles/1HGCM82633A004353/documents
 curl.exe -i http://localhost:5100/api/vehicles/ABC123/documents
 ```
 
-### 17.8 Health and OpenAPI
+### 17.9 Health and OpenAPI
 
 ```powershell
 curl.exe -i http://localhost:5100/health
@@ -2142,7 +2079,7 @@ curl.exe -i http://localhost:5100/health
 curl.exe -i http://localhost:5100/openapi/v1.json
 ```
 
-### 17.9 Automated Tests
+### 17.10 Execute Tests
 
 ```powershell
 dotnet test --configuration Release
@@ -2150,13 +2087,13 @@ dotnet test --configuration Release
 
 Corrected expected test count: 125.
 
-### 17.10 Coverage Tool
+### 17.11 Install Coverage Tool
 
 ```powershell
 dotnet tool install --global dotnet-reportgenerator-globaltool
 ```
 
-### 17.11 Fresh Coverage Collection
+### 17.12 Fresh Coverage Collection
 
 ```powershell
 $coverageRun = Join-Path (Get-Location).Path ("TestResults/FinalCoverage-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
@@ -2172,7 +2109,7 @@ dotnet test tests/Keyloop.DocumentViewer.IntegrationTests --collect:"XPlat Code 
 
 Both executions must succeed before merging coverage.
 
-### 17.12 Combined Report
+### 17.13 Combined Coverage Report
 
 ```powershell
 $unitCoverage = Get-ChildItem "$coverageRun/UnitTests" -Recurse -Filter coverage.cobertura.xml | Select-Object -First 1
@@ -2190,22 +2127,13 @@ $reportDirectory = Join-Path $coverageRun "CoverageReport"
 reportgenerator "-reports:$reports" "-targetdir:$reportDirectory" "-reporttypes:Html;TextSummary;MarkdownSummary;Cobertura;Badges" "-assemblyfilters:+Keyloop.DocumentViewer.*;-Keyloop.DocumentViewer.UnitTests;-Keyloop.DocumentViewer.IntegrationTests"
 ```
 
-### 17.13 View Coverage
+### 17.14 View Coverage
 
 ```powershell
 Start-Process (Join-Path $reportDirectory "index.html")
 
 Get-Content (Join-Path $reportDirectory "Summary.txt")
 ```
-
-### 17.14 Database Verification
-
-Open the application database in a SQLite query
-client and execute the read-only inspection queries
-defined in Section 9.
-
-Do not modify application database records during
-final verification.
 
 ### 17.15 Repository Artifact Review
 
@@ -2223,16 +2151,96 @@ Expected: no tracked generated databases.
 dotnet list package --vulnerable --include-transitive
 ```
 
-Review reported vulnerabilities before changing
-dependencies.
+Review findings before modifying dependencies.
 
-### 17.17 Source Archive
+### 17.17 Fresh Clone Verification
+
+From the original repository:
 
 ```powershell
-git archive --format=zip --output=Keyloop-SourceReview.zip HEAD
+$repoUrl = git remote get-url origin
+
+$reviewPath = Join-Path "D:\" ("KeyloopFinalReview-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+
+git clone $repoUrl $reviewPath
+
+cd $reviewPath
 ```
 
-Inspect tracked files before sharing.
+Restore and build:
+
+```powershell
+dotnet restore
+
+dotnet build --configuration Release --no-restore
+
+dotnet test --configuration Release --no-build
+```
+
+Verify that a generated database is not included:
+
+```powershell
+Test-Path src/Keyloop.DocumentViewer.Api/documentviewer.db
+```
+
+Expected before migration: False.
+
+Initialize the database:
+
+```powershell
+dotnet ef database update --project src/Keyloop.DocumentViewer.Infrastructure --startup-project src/Keyloop.DocumentViewer.Api --configuration Release
+```
+
+Start both application processes using the documented commands.
+
+Verify normal, unknown and invalid VIN searches.
+
+Inspect actual search history.
+
+Verify Git status:
+
+```powershell
+git status
+```
+
+Expected: clean working tree.
+
+### 17.18 Source Archive
+
+If a source-only ZIP is required:
+
+```powershell
+git archive --format=zip --output=Keyloop-FinalSubmission.zip HEAD
+```
+
+The archive contains committed files only.
+
+Inspect tracked contents before sharing.
+
+### 17.19 Required Repository Contents
+
+- Production source.
+- Automated test source.
+- Project files.
+- Solution.
+- EF Core migrations.
+- Coverage configuration.
+- System design.
+- AI collaboration journal.
+- README.
+- Git ignore configuration.
+
+### 17.20 Excluded Artifacts
+
+- bin.
+- obj.
+- TestResults.
+- CoverageReport.
+- SQLite database files.
+- Compiled binaries.
+- Local archives.
+- Environment secrets.
+- Local logs.
 
 ---
 
@@ -2246,29 +2254,28 @@ Inspect tracked files before sharing.
 | ADR-004 | Live retrieval | Avoid stale metadata |
 | ADR-005 | Concurrent retrieval | Reduce external waiting |
 | ADR-006 | HTTP 200 partial success | Preserve available results |
-| ADR-007 | Supporting history | Tolerate DB failures |
+| ADR-007 | Supporting history | Tolerate persistence failure |
 | ADR-008 | Typed clients | Encapsulate integrations |
 | ADR-009 | Bounded resilience | Limit retry overhead |
 | ADR-010 | Built-in observability | Simplify local execution |
 | ADR-011 | Controlled concurrency tests | Verify ordering |
 | ADR-012 | Source-specific identity | Preserve cross-source duplicates |
-| ADR-013 | Controlled HTTP transport | Verify actual policies |
+| ADR-013 | Controlled transport | Verify actual policies |
 | ADR-014 | File-backed SQLite tests | Verify relational behaviour |
 | ADR-015 | WebApplicationFactory | Verify actual HTTP pipeline |
-| ADR-016 | Coverage reporting | Identify test gaps |
+| ADR-016 | Coverage reporting | Identify verification gaps |
 | ADR-017 | Timeout translation | Consistent failure contract |
 | ADR-018 | Ordinal sorting | Culture-independent ordering |
 | ADR-019 | OnStarting correlation | Preserve handled error correlation |
-| ADR-020 | Environment overrides | Reproducible smoke tests |
+| ADR-020 | Environment overrides | Reproducible smoke testing |
 | ADR-021 | Actual database inspection | Verify running-process persistence |
+| ADR-022 | Fresh clone verification | Verify repository reproducibility |
 
-### ADR-021 Trade-off
+### ADR-022 Trade-off
 
-Read-only inspection provides direct evidence of
-stored application records.
+A clean clone provides stronger reproducibility evidence than testing only the existing workspace.
 
-It complements automated testing but requires
-manual verification and accurate result recording.
+It requires additional local setup and execution but helps identify missing files, undocumented dependencies and configuration assumptions.
 
 ---
 
@@ -2280,27 +2287,30 @@ manual verification and accurate result recording.
 | Service unavailable | Partial success |
 | Both sources unavailable | HTTP 503 |
 | Slow dependency | Timeout strategies |
-| Transient failures | Bounded retries |
+| Transient failure | Bounded retries |
 | Retry amplification | Backoff and jitter |
 | Invalid VIN | Input validation |
 | Incorrect external vehicle | Metadata validation |
 | Invalid JSON | Independent source handling |
-| Duplicate document IDs | Source-specific identity |
+| Duplicate IDs | Source-specific identity |
 | Database unavailable | Persistence tolerance |
 | Invalid database values | Constraints |
-| Inconsistent business outcomes | Business logic and consistency queries |
+| Inconsistent business outcomes | Logic and consistency queries |
 | Database path mismatch | Actual database inspection |
 | Missing persistence | Count and restart verification |
 | DI defects | Startup validation and tests |
 | Concurrent DbContext access | Coordinated writes |
 | Client disconnect | Cancellation |
 | Sensitive logging | Logging review |
-| Missing intended tests | Discovery reconciliation |
-| Timeout inconsistency | Equivalent client exception mapping |
+| Missing tests | Discovery reconciliation |
+| Timeout inconsistency | Equivalent exception mapping |
 | Correlation loss | Response.OnStarting |
 | Misleading coverage | Explicit assembly scope |
 | Configuration drift | Temporary overrides |
-| Generated DB in Git | Artifact exclusions |
+| Generated DB in Git | Artifact exclusion |
+| Missing committed files | Fresh clone verification |
+| Undocumented prerequisites | Explicit deployment instructions |
+| Dependency vulnerabilities | NuGet vulnerability review |
 | AI-generated defects | Source review and verification |
 
 ---
@@ -2309,48 +2319,39 @@ manual verification and accurate result recording.
 
 ### 20.1 Frontend
 
-VIN search, consolidated document display,
-source indicators and partial failure notifications.
+VIN search, consolidated document display, filtering, source indicators and partial failure notifications.
 
 ### 20.2 Security
 
-OAuth 2.0, OpenID Connect, authorization
-and dealership access controls.
+OAuth 2.0, OpenID Connect, authorization and dealership access controls.
 
 ### 20.3 Deployment
 
-Evaluate Azure App Service, Azure Container Apps,
-AWS ECS and containerization.
+Evaluate Azure App Service, Azure Container Apps, AWS ECS and containerized deployment.
 
 ### 20.4 Database
 
-Evaluate server-based relational databases,
-backup, recovery and high-concurrency workloads.
+Evaluate server-based relational databases, backup, recovery and high-concurrency workloads.
 
 ### 20.5 Resilience
 
-Evaluate circuit breakers, rate limiting,
-concurrency limits and complete request deadlines.
+Evaluate circuit breakers, rate limiting, concurrency limits and complete request deadlines.
 
 ### 20.6 Observability
 
-Introduce OpenTelemetry exporters, centralized
-dashboards and alerting.
+Introduce OpenTelemetry exporters, centralized dashboards and alerting.
 
 ### 20.7 CI/CD
 
-Automate builds, tests, coverage, vulnerability
-scans and deployment.
+Automate build, tests, coverage, vulnerability scans and deployment.
 
 ### 20.8 Data Management
 
-Evaluate retention, encryption, anonymization,
-backup and mandatory audit persistence.
+Evaluate retention, encryption, anonymization, backup and mandatory audit persistence.
 
 ### 20.9 Performance
 
-Measure throughput, latency percentiles,
-concurrency, retry overhead and database contention.
+Measure throughput, latency percentiles, concurrency, retry overhead and database contention.
 
 ---
 
@@ -2360,31 +2361,34 @@ concurrency, retry overhead and database contention.
 |---|---|---|
 | Unified VIN search | REST endpoint | Runtime and REST tests |
 | Parallel requests | Task.WhenAll | Concurrency tests |
-| Sales API | Mock endpoint | HTTP tests |
-| Service API | Mock endpoint | HTTP tests |
+| Sales API | Mock endpoint | HTTP integration |
+| Service API | Mock endpoint | HTTP integration |
 | Consolidation | Aggregation service | Business logic tests |
 | Source identification | DocumentDto.Source | Automated assertions |
 | Persistent database | SQLite | SQLite integration |
-| Actual persistence | Application database | Final inspection pending |
+| Actual persistence | Application database | 15 checks reported passed |
 | Client stub | HTTP and OpenAPI | Documented harness |
 | Architecture diagram | SystemDesign.md | Documented |
 | Component roles | Architecture sections | Documented |
 | Data flow | Sequence diagrams | Documented |
 | Technology choices | Technology selection | Documented |
 | Observability | Logs, metrics, tracing | Instrumentation |
-| GenAI design usage | AI Collaboration section | Documented |
-| Core automated tests | xUnit and Moq | Test suite |
+| GenAI design | AI Collaboration section | Documented |
+| Core tests | xUnit and Moq | Test suite |
 | Coverage | Coverlet and ReportGenerator | Uploaded baseline |
 | Source review | Repository inspection | Corrective findings |
-| Security review | Configuration and scans | Final results pending |
-| Smoke testing | Running local processes | Final results pending |
-| README instructions | Build, run and test | Pending final README |
+| Security review | Configuration and scans | Final evidence pending |
+| Smoke testing | Running processes | Execution artifacts pending |
+| Repository reproducibility | Fresh clone | Pending |
+| README instructions | Build, run, test | Pending |
 | AI narrative | README | Pending |
 | Video | Technical walkthrough | Pending |
 
 ---
 
 ## 22. Final Quality Gates
+
+### 22.1 Automated Verification
 
 - [ ] Fresh Release build succeeds.
 - [ ] All seven projects are present.
@@ -2393,43 +2397,53 @@ concurrency, retry overhead and database contention.
 - [ ] All 125 tests pass.
 - [ ] Updated coverage is reviewed.
 - [ ] Security scan results are reviewed.
-- [ ] Normal search returns six documents.
-- [ ] Lowercase VIN is normalized.
-- [ ] Invalid VIN returns HTTP 400.
-- [ ] Unknown VIN returns empty success.
-- [ ] Sales failure preserves Service results.
-- [ ] Service failure preserves Sales results.
-- [ ] Both source failures return HTTP 503.
-- [ ] Sales timeout produces partial success.
-- [ ] Service timeout produces partial success.
-- [ ] Both timeouts return HTTP 503.
-- [ ] Empty responses remain successful.
-- [ ] Mock process unavailability is handled.
-- [ ] Recovery succeeds.
-- [ ] Correlation header is verified.
-- [ ] Actual database exists.
-- [ ] Expected database schema exists.
-- [ ] Migration history is correct.
-- [ ] VIN index exists.
-- [ ] Successful records are correct.
-- [ ] Partial records are correct.
-- [ ] Failed records are correct.
-- [ ] Empty successful records are correct.
-- [ ] No inconsistent history records.
-- [ ] Invalid VIN creates no record.
-- [ ] Valid VIN creates one record.
-- [ ] Normalized VIN is persisted.
-- [ ] Records survive API restart.
-- [ ] SQLite integrity check returns ok.
-- [ ] Generated database excluded from Git.
-- [ ] Simulation modes restored to success.
-- [ ] No credentials are committed.
-- [ ] Generated artifacts are excluded.
+
+### 22.2 Database Verification
+
+Developer-reported completion:
+
+- [x] Application database exists.
+- [x] SearchHistories table exists.
+- [x] InitialCreate migration applied.
+- [x] VIN index exists.
+- [x] Successful records verified.
+- [x] Partial records verified.
+- [x] Failed records verified.
+- [x] Empty successful records verified.
+- [x] Business consistency verified.
+- [x] Invalid VIN creates no records.
+- [x] Valid VIN creates one record.
+- [x] Normalized VIN persisted.
+- [x] Records survive restart.
+- [x] SQLite integrity check.
+- [x] Database excluded from Git.
+
+### 22.3 Repository Verification
+
+- [ ] Latest implementation committed.
+- [ ] Required source files tracked.
+- [ ] Database migrations committed.
+- [ ] Generated artifacts excluded.
+- [ ] Credentials excluded.
+- [ ] Fresh clone succeeds.
+- [ ] Dependencies restore.
+- [ ] Release build succeeds.
+- [ ] Corrected automated tests pass.
+- [ ] Database created from migrations.
+- [ ] Both applications start.
+- [ ] Fresh clone HTTP checks pass.
+- [ ] Fresh clone history persistence verified.
+- [ ] Git status remains clean.
+
+### 22.4 Submission
+
 - [ ] Documentation matches final evidence.
-- [ ] README is completed.
-- [ ] AI Collaboration Narrative is included.
-- [ ] Repository status is reviewed.
-- [ ] Assessment video is completed.
+- [ ] README completed.
+- [ ] README AI Collaboration Narrative included.
+- [ ] Repository accessibility verified.
+- [ ] Default simulation configuration restored.
+- [ ] Assessment video completed.
+- [ ] Submission links reviewed.
 
 ---
 
@@ -2478,23 +2492,26 @@ Method coverage: 98.7 percent.
 - Integration tests: 52.
 - Total tests: 125.
 
-Actual final corrected execution remains pending
-recorded evidence.
+Final corrected execution evidence requires confirmation.
 
-### 23.5 Current Stage
+### 23.5 Database Verification
 
-Final SQLite application database verification.
+Fifteen database verification checks were marked passed by the developer.
 
-### 23.6 Remaining Activities
+### 23.6 Current Stage
+
+Final repository and fresh clone verification.
+
+### 23.7 Remaining Activities
 
 - Record final automated test results.
-- Record regenerated coverage results.
+- Record corrected coverage.
 - Record security scan results.
-- Record smoke test outcomes.
-- Complete actual database verification.
-- Restore normal configuration.
-- Review repository submission readiness.
+- Record final smoke test outcomes.
+- Complete fresh clone verification.
 - Complete README.md.
+- Complete AI Collaboration Narrative.
+- Review submission repository.
 - Record assessment video.
 - Prepare technical walkthrough.
 
@@ -2502,43 +2519,30 @@ Final SQLite application database verification.
 
 ## 24. Conclusion
 
-The Keyloop Unified Document Viewer provides a
-backend solution for consolidated vehicle document
-retrieval across two mocked dealership systems.
+The Keyloop Unified Document Viewer provides a backend solution for consolidated vehicle document retrieval across two mocked dealership systems.
 
-Lightweight Clean Architecture separates HTTP,
-Application, Domain and Infrastructure concerns.
+Lightweight Clean Architecture separates HTTP, Application, Domain and Infrastructure responsibilities.
 
-Concurrent retrieval reduces unnecessary
-sequential waiting.
+Concurrent retrieval reduces unnecessary sequential waiting.
 
-Independent source failure handling preserves
-successful results.
+Independent failure handling preserves successful results.
 
-SQLite provides persistent search history without
-duplicating externally owned documents.
+SQLite provides persistent search history without duplicating externally owned documents.
 
-Bounded retries, timeouts, cancellation, logging,
-metrics and tracing support reliability.
+Bounded retries, timeouts, cancellation, structured logging, metrics and tracing support reliability.
 
-Source inspection identified missing aggregation
-tests and inconsistent Service timeout handling.
+Source inspection identified missing aggregation tests and inconsistent Service timeout handling.
 
-Corrective implementations and regression tests
-were prepared.
+Corrective implementations and regression tests were prepared.
 
 The uploaded baseline contained 103 passing tests.
 
 The corrected suite is expected to contain 125 tests.
 
-Running-process smoke testing and actual database
-inspection provide additional verification beyond
-isolated automated tests.
+All 15 actual database verification checks were marked passed by the developer.
 
-Final measured results and submission readiness
-remain subject to local execution confirmation.
+Fresh clone verification provides further confidence in repository reproducibility.
 
-Generative AI contributed throughout development
-while developer ownership, technical understanding
-and evidence-based verification remain central
-to the solution.
+Final measured results and submission readiness remain subject to actual execution confirmation.
+
+Generative AI contributed throughout development while developer ownership, technical understanding and evidence-based verification remain central to solution quality.

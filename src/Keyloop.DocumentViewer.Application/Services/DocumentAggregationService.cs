@@ -90,10 +90,14 @@ public class DocumentAggregationService
 
         cancellationToken.ThrowIfCancellationRequested();
 
+        // Identify failed external sources.
+
         var failedSources = results
             .Where(result => !result.IsSuccess)
             .Select(result => result.Source)
             .ToList();
+
+        // Determine the overall search outcome.
 
         SearchStatus status = failedSources.Count switch
         {
@@ -101,6 +105,11 @@ public class DocumentAggregationService
             1 => SearchStatus.PartialSuccess,
             _ => SearchStatus.Failed
         };
+
+        // Aggregate successful documents.
+        // Sort by creation date, source and document ID.
+        // Use ordinal comparison for culture-independent
+        // document identifier ordering.
 
         var documents = results
             .Where(result => result.IsSuccess)
@@ -115,8 +124,12 @@ public class DocumentAggregationService
             .OrderByDescending(
                 document => document.CreatedAt)
             .ThenBy(document => document.Source)
-            .ThenBy(document => document.Id)
+            .ThenBy(
+                document => document.Id,
+                StringComparer.Ordinal)
             .ToList();
+
+        // Construct the public API response.
 
         var response = new DocumentSearchResponse
         {
@@ -125,6 +138,8 @@ public class DocumentAggregationService
             FailedSources = failedSources,
             Documents = documents
         };
+
+        // Construct the search history record.
 
         var history = new SearchHistory
         {
@@ -254,6 +269,9 @@ public class DocumentAggregationService
         catch (OperationCanceledException)
             when (cancellationToken.IsCancellationRequested)
         {
+            // Propagate caller cancellation.
+            // Do not treat it as an external source failure.
+
             throw;
         }
         catch (Exception exception) when (
@@ -262,6 +280,9 @@ public class DocumentAggregationService
             or OperationCanceledException
             or JsonException)
         {
+            // Handle expected external integration failures
+            // independently to preserve partial results.
+
             DocumentViewerMetrics.RecordExternalFailure(
                 source);
 

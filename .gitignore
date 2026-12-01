@@ -481,17 +481,59 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# Local SQLite database files
+# .NET build artifacts
+**/bin/
+**/obj/
+artifacts/
+publish/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# IDE configuration
+.idea/
+.vscode/
+
+# Test results
+**/TestResults/
+*.trx
+*.testlog
+
+# Code coverage
+**/CoverageReport/
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+coverage.opencover.xml
+
+# SQLite database files
 *.db
-*.db-journal
 *.db-shm
 *.db-wal
+*.db-journal
 *.sqlite
 *.sqlite3
 
-# Automated testing
-**/TestResults/
-**/CoverageReport/
-*.trx
-*.coverage
-*.coveragexml
+# Local environment files
+.env
+.env.local
+.env.*.local
+secrets.json
+
+# Logs
+*.log
+logs/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local source archives
+Keyloop-SourceReview.zip
+KeyLoopAssignment.zip
+Keyloop-FinalSubmission.zip
