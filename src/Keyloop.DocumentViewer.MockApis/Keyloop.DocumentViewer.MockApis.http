@@ -1,0 +1,6 @@
+@Keyloop.DocumentViewer.MockApis_HostAddress = http://localhost:5067
+
+GET {{Keyloop.DocumentViewer.MockApis_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -2,7 +2,7 @@
 
 ## Keyloop Technical Assessment
 
-| Property | Description |
+| Property | Details |
 |---|---|
 | Project | Keyloop Unified Document Viewer |
 | Scenario | Scenario D |
@@ -10,10 +10,12 @@
 | Implementation | Backend Service |
 | Framework | ASP.NET Core Web API |
 | Runtime | .NET 10 |
+| Programming Language | C# |
 | Primary AI Tool | ChatGPT |
 | Development Environment | Visual Studio Code |
 | Version Control | Git and GitHub |
-| Current Stage | HTTP Resilience Integration Testing |
+| Automated Tests | 123 reported passed |
+| Current Stage | Code Coverage and Final Engineering Review |
 
 ---
 
@@ -23,41 +25,44 @@ Generative AI was used as an essential engineering
 collaborator throughout the development of the
 Keyloop Unified Document Viewer.
 
-The objective was not simply to generate application
-code, but to use AI strategically to explore technical
-options, evaluate architectural decisions, identify
-potential risks, implement functionality and verify
-application behaviour.
+The objective was not simply to generate code,
+but to use AI strategically to understand
+requirements, evaluate architectural alternatives,
+implement functionality, investigate defects
+and verify application behaviour.
 
-The developer remains responsible for understanding,
-reviewing, validating and maintaining the final solution.
+AI-generated recommendations were treated as
+engineering proposals rather than automatically
+accepted solutions.
 
-AI-generated suggestions are treated as engineering
-proposals rather than automatically accepted solutions.
+The developer remains responsible for technical
+decisions, implementation correctness, verification
+and final submission quality.
 
 ---
 
 ## 2. Project Objective
 
-Build a backend service that provides a unified view
-of vehicle-related documents retrieved from two
-independent mocked dealership systems.
+Build a reliable and maintainable backend service
+that retrieves and consolidates vehicle-related
+documents from two mocked dealership systems.
 
 The solution demonstrates:
 
 - REST API development.
-- Concurrent external API communication.
 - Lightweight Clean Architecture.
 - Dependency injection.
+- Concurrent asynchronous programming.
+- External HTTP integration.
 - Persistent database integration.
 - Partial failure handling.
-- HTTP resilience.
-- Cancellation propagation.
+- Retry and timeout strategies.
+- Cooperative cancellation.
 - Structured logging.
-- Application metrics.
-- Tracing instrumentation.
+- Metrics and tracing instrumentation.
 - Automated unit testing.
 - Automated integration testing.
+- Code coverage reporting.
 - Responsible AI-assisted development.
 
 ---
@@ -66,86 +71,88 @@ The solution demonstrates:
 
 ### 3.1 Incremental Development
 
-The implementation was divided into independently
-manageable development stages.
-
-Each stage focused on a specific responsibility:
+The project was divided into independently
+manageable development stages:
 
 1. Requirement analysis.
-2. System design.
+2. System architecture.
 3. Domain modelling.
 4. Application contracts.
 5. Business logic.
-6. External integrations.
-7. Persistence.
-8. REST API implementation.
-9. Resilience.
-10. Observability.
-11. Automated testing.
-12. Final engineering review.
+6. Mock external systems.
+7. Infrastructure implementation.
+8. Database persistence.
+9. REST API integration.
+10. HTTP resilience.
+11. Observability.
+12. Unit testing.
+13. Integration testing.
+14. Code coverage analysis.
+15. Final engineering review.
 
 This approach reduced the complexity of reviewing
 large AI-generated implementations.
 
-### 3.2 Prompting Approach
+### 3.2 Prompting Strategy
 
-AI prompts included relevant technical constraints
-and existing implementation details.
+AI prompts provided relevant project context,
+technical constraints and implementation objectives.
 
 Typical instructions included:
 
-- Use ASP.NET Core and C#.
 - Target .NET 10.
+- Use C# and ASP.NET Core.
 - Follow lightweight Clean Architecture.
+- Preserve existing functionality.
 - Keep external dependencies replaceable.
-- Support CancellationToken propagation.
-- Avoid unnecessary production infrastructure.
-- Explain important architectural decisions.
-- Provide complete implementations for each stage.
-- Preserve previously implemented functionality.
-- Identify edge cases and failure scenarios.
+- Use asynchronous HTTP communication.
+- Propagate CancellationToken.
+- Provide complete implementations.
+- Explain important engineering decisions.
+- Identify failure scenarios and edge cases.
+- Avoid unnecessary infrastructure.
 - Provide automated verification strategies.
 
-### 3.3 Verification Approach
+### 3.3 Verification Strategy
 
-AI-generated output was evaluated using:
+AI-generated implementations were evaluated
+through the following activities:
 
-- Requirement comparison.
+- Requirement traceability.
 - Architecture review.
-- Code inspection.
 - Local compilation.
 - Runtime execution.
 - Debugging.
-- Automated unit tests.
-- Automated integration tests.
-- Database verification.
-- Controlled HTTP failure simulation.
+- Automated unit testing.
+- REST API integration testing.
+- Actual SQLite integration testing.
+- Actual HTTP resilience testing.
 - Code coverage analysis.
 
-Expected results suggested by AI are not treated
-as actual execution evidence.
+Expected results suggested by AI were not
+treated as actual execution evidence.
 
 ### 3.4 Developer Ownership
 
 The developer is responsible for:
 
 - Selecting the assessment scenario.
-- Understanding the implementation.
-- Applying and reviewing changes.
-- Executing build and test commands.
-- Investigating runtime failures.
-- Validating architectural decisions.
-- Maintaining documentation.
+- Applying implementation changes.
+- Understanding generated code.
+- Reviewing technical decisions.
+- Running build and test commands.
+- Investigating application errors.
 - Recording actual verification results.
+- Maintaining documentation.
 - Explaining the solution independently.
 
 ---
 
 ## 4. AI Tools
 
-### ChatGPT
+### 4.1 ChatGPT
 
-Used for:
+ChatGPT was used for:
 
 - Requirement analysis.
 - Architecture exploration.
@@ -153,17 +160,19 @@ Used for:
 - Code implementation guidance.
 - Debugging assistance.
 - Refactoring suggestions.
-- Test scenario identification.
+- Test case identification.
 - Automated test implementation.
 - Documentation preparation.
-- Interview preparation.
+- Technical interview preparation.
 
-### GitHub Copilot
+### 4.2 GitHub Copilot
 
-Identified as an optional development assistant.
+GitHub Copilot was identified as an optional
+development assistant.
 
-No specific contribution is attributed to GitHub
-Copilot unless its use is separately recorded.
+No specific implementation contribution is
+attributed to GitHub Copilot unless separately
+recorded and verified.
 
 ---
 
@@ -175,40 +184,39 @@ Copilot unless its use is separately recorded.
 
 ### Objective
 
-Understand the Keyloop technical assessment,
-select an appropriate scenario and establish
-the initial solution structure.
+Understand the technical assessment, select a
+scenario and establish the initial solution.
 
 ### AI Assistance
 
 ChatGPT assisted with:
 
-- Comparing the available assessment scenarios.
-- Identifying backend development opportunities.
-- Understanding functional requirements.
-- Selecting an implementation approach.
-- Creating the initial .NET solution.
-- Establishing project references.
+- Comparing available assessment scenarios.
+- Understanding implementation requirements.
+- Selecting a backend implementation.
+- Creating the .NET solution.
+- Establishing project structure.
+- Configuring project dependencies.
 - Preparing Git version control.
 
 ### Technical Decisions
 
 - Select Scenario D - Unified Document Viewer.
 - Implement the backend service.
-- Use C# and ASP.NET Core Web API.
+- Use ASP.NET Core Web API.
 - Target .NET 10.
-- Use controller-based REST endpoints.
+- Use controller-based endpoints.
 - Follow lightweight Clean Architecture.
-- Use Git and GitHub for source control.
+- Use Git and GitHub.
 
 ### Engineering Review
 
 Scenario D provides an opportunity to demonstrate
-external system integration, concurrency, resilience,
-database persistence and maintainable backend design.
+external integration, concurrency, persistence,
+reliability and maintainable backend architecture.
 
-The backend was selected instead of a full frontend
-to focus on these engineering responsibilities.
+The backend was selected instead of a complete
+frontend to focus on these responsibilities.
 
 ### Verification
 
@@ -220,7 +228,7 @@ to focus on these engineering responsibilities.
 
 ### Outcome
 
-The development foundation was established.
+The project foundation was established.
 
 ---
 
@@ -228,8 +236,8 @@ The development foundation was established.
 
 ### Objective
 
-Define a maintainable architecture, business rules,
-data flow, technology choices and reliability strategy.
+Define the architecture, business requirements,
+data flow and reliability strategy.
 
 ### AI Assistance
 
@@ -239,21 +247,20 @@ ChatGPT assisted with:
 - Non-functional requirements.
 - Architecture diagrams.
 - Sequence diagrams.
-- REST API contract design.
-- Database modelling.
+- Database design.
+- API contract design.
 - Technology comparison.
-- Reliability considerations.
 - Observability planning.
+- Reliability considerations.
 
 ### Technical Decisions
 
-- Use lightweight Clean Architecture.
 - Separate API, Application, Domain and Infrastructure.
-- Host mock dealership systems separately from the API.
+- Host mock systems separately from the main API.
 - Execute external requests concurrently.
-- Use SQLite for search history persistence.
-- Retrieve external documents on demand.
-- Preserve available documents during partial failures.
+- Persist search history in SQLite.
+- Retrieve external document metadata on demand.
+- Preserve successful results during partial failures.
 - Avoid unnecessary distributed infrastructure.
 
 ### Alternatives Considered
@@ -261,25 +268,25 @@ ChatGPT assisted with:
 | Selected | Alternative |
 |---|---|
 | Clean Architecture | Single-project application |
-| REST API | GraphQL |
-| SQLite | Server-based relational database |
+| REST | GraphQL |
+| SQLite | Server-based database |
 | Concurrent retrieval | Sequential retrieval |
-| Live external retrieval | Local document duplication |
+| Live retrieval | Local document duplication |
 | Local deployment | Cloud deployment |
 
 ### Engineering Review
 
-Additional projects and interfaces introduce
-structural complexity.
+The layered architecture introduces additional
+projects and abstractions.
 
-However, the separation is justified by the need
-to independently test and replace external
-integrations and persistence implementations.
+This trade-off is justified by the ability to
+independently test business logic and replace
+external integrations.
 
 ### Outcome
 
-The system architecture and initial design
-documentation were established.
+The architectural foundation and system design
+document were established.
 
 ---
 
@@ -287,19 +294,13 @@ documentation were established.
 
 ### Objective
 
-Define business entities, enums, application
-interfaces and request-response models.
+Define business entities, enumerations, interfaces
+and data transfer objects.
 
 ### AI Assistance
 
-ChatGPT suggested:
-
-- Domain entity definitions.
-- Strongly typed enumerations.
-- Asynchronous application interfaces.
-- CancellationToken support.
-- Data transfer objects.
-- Read-only document collections.
+ChatGPT suggested strongly typed models,
+asynchronous interfaces and cancellation support.
 
 ### Implemented Components
 
@@ -323,24 +324,24 @@ Application:
 
 ### Technical Decisions
 
-- Keep Domain independent of infrastructure frameworks.
-- Define external dependency interfaces in Application.
+- Keep Domain independent of infrastructure.
+- Define dependency interfaces in Application.
 - Use strongly typed business outcomes.
-- Propagate cancellation through asynchronous contracts.
-- Expose read-only collections.
-- Separate public response models from domain entities.
+- Propagate cancellation tokens.
+- Expose read-only document collections.
+- Separate API response models from domain entities.
 
 ### Engineering Review
 
-The Application layer should not directly depend
-on HTTP transport or Entity Framework Core.
+Application business logic must not depend
+directly on HTTP transport or EF Core.
 
-Interfaces allow concrete implementations to be
-substituted during automated testing.
+Interface abstractions simplify dependency
+replacement and automated testing.
 
 ### Outcome
 
-The core business models and application contracts
+Core business models and application contracts
 were established.
 
 ---
@@ -349,8 +350,8 @@ were established.
 
 ### Objective
 
-Implement input validation, normalization,
-concurrent retrieval and document aggregation.
+Implement VIN validation, normalization,
+concurrent retrieval and aggregation.
 
 ### AI Assistance
 
@@ -359,30 +360,30 @@ ChatGPT assisted with:
 - VIN format validation.
 - Regular expression design.
 - Input normalization.
-- Asynchronous service implementation.
 - Task.WhenAll coordination.
 - LINQ aggregation.
 - Document sorting.
-- Partial failure handling.
+- Source identification.
+- Independent failure handling.
 - Search history construction.
 
 ### Technical Decisions
 
-- Require exactly 17 permitted VIN characters.
+- Require 17 permitted VIN characters.
 - Exclude I, O and Q.
 - Normalize input to uppercase.
 - Remove surrounding whitespace.
 - Preserve malformed internal characters.
-- Start both external operations before awaiting.
+- Start both external requests before awaiting.
 - Handle expected source failures independently.
-- Preserve available documents.
+- Preserve documents from successful sources.
 - Sort documents by creation timestamp.
-- Apply deterministic secondary sorting.
-- Retain source-specific document identifiers.
+- Apply secondary sorting by source and ID.
+- Retain duplicate IDs across different sources.
 
 ### Search Outcomes
 
-| Source Failures | Search Status |
+| Failed Sources | Status |
 |---:|---|
 | 0 | Success |
 | 1 | PartialSuccess |
@@ -390,22 +391,20 @@ ChatGPT assisted with:
 
 ### Engineering Review
 
-A successful empty response must not be
-classified as an external failure.
+A successful empty response must not be treated
+as an external system failure.
 
-Client cancellation must not be treated as
-ordinary external unavailability.
+Client cancellation must propagate rather than
+being incorrectly converted into partial success.
 
-Unexpected application exceptions must not be
-silently converted into partial business results.
+Unexpected application errors must not be
+silently hidden.
 
 ### Outcome
 
-The core document aggregation business logic
-was implemented.
-
-Subsequent unit testing verified the main
-validation and aggregation scenarios.
+The core document aggregation service was
+implemented and subsequently verified through
+automated unit tests.
 
 ---
 
@@ -413,29 +412,29 @@ validation and aggregation scenarios.
 
 ### Objective
 
-Implement controlled external Sales and Service APIs
-for local development and failure simulation.
+Implement mocked Sales and Service APIs for
+local integration and failure simulation.
 
 ### AI Assistance
 
 ChatGPT assisted with:
 
-- Mock API structure.
-- Synthetic document datasets.
-- External API contracts.
-- REST controller design.
-- Asynchronous response delays.
+- Mock application structure.
+- Synthetic document data.
+- REST endpoints.
+- Response contracts.
+- Asynchronous delays.
 - Failure simulation.
 - Timeout simulation.
 
 ### Technical Decisions
 
-- Create a separate MockApis project.
-- Host two logical dealership systems in one process.
-- Use synthetic vehicle and document data.
-- Return external document metadata.
-- Support independent simulation modes.
-- Accept CancellationToken in mock endpoints.
+- Create an independent MockApis project.
+- Host two logical systems within one process.
+- Use synthetic vehicle information.
+- Return document metadata.
+- Support configurable simulation modes.
+- Propagate cancellation in mock endpoints.
 
 ### Simulation Modes
 
@@ -444,42 +443,22 @@ ChatGPT assisted with:
 | success | Return matching documents |
 | empty | Return an empty collection |
 | failure | Return HTTP 503 |
-| timeout | Delay the response |
-| unsupported mode | Return HTTP 400 |
-
-### Synthetic Dataset
-
-VIN:
-
-1HGCM82633A004352
-
-Sales documents:
-
-- Purchase Invoice.
-- Sales Agreement.
-- Delivery Receipt.
-
-Service documents:
-
-- Service History.
-- Repair Invoice.
-- Maintenance Report.
+| timeout | Delay response by 10 seconds |
+| unsupported | Return HTTP 400 |
 
 ### Engineering Review
 
-Mock systems simplify reproducible assessment
-execution and do not require access to real
-dealership data.
+Mock systems make development reproducible
+without requiring real dealership access.
 
-Both logical systems share a mock process.
+Both logical mock systems share a process.
 
-Independent process-level failure isolation
-is not simulated.
+Independent process-level isolation is not
+simulated.
 
 ### Outcome
 
-Mock dealership APIs were implemented for local
-integration and failure scenario testing.
+Mock Sales and Service APIs were implemented.
 
 ---
 
@@ -494,12 +473,12 @@ response mapping.
 
 ChatGPT assisted with:
 
-- Typed HTTP client design.
+- Typed HTTP clients.
 - IHttpClientFactory integration.
-- Options Pattern configuration.
+- Options Pattern.
 - External response DTOs.
 - JSON deserialization.
-- Response validation.
+- External data validation.
 - Dependency registration.
 
 ### Implemented Components
@@ -509,7 +488,7 @@ ChatGPT assisted with:
 - ExternalApiSettings.
 - ExternalApiOptions.
 - ExternalDocumentResponse.
-- Infrastructure dependency registration.
+- DependencyInjection.
 
 ### Technical Decisions
 
@@ -517,27 +496,24 @@ ChatGPT assisted with:
 - Externalize endpoint configuration.
 - Propagate CancellationToken.
 - Validate HTTP response status.
-- Validate external document fields.
+- Validate document identifiers and names.
 - Reject malformed JSON.
-- Reject documents containing an incorrect VIN.
+- Reject incorrect VIN metadata.
 - Map external responses into Domain entities.
 
 ### Engineering Review
 
-The Application layer depends on external client
-interfaces rather than concrete HTTP implementations.
+External client implementations remain
+independent of Application business logic.
 
-This allows source-specific behaviour to evolve
-without changing core business logic.
-
-The external source remains responsible for
-document data.
+The source systems remain authoritative
+for document metadata.
 
 ### Outcome
 
-Infrastructure HTTP clients were established.
+Infrastructure HTTP clients were implemented.
 
-Successful external retrieval was subsequently
+Successful external retrieval was later
 observed during runtime execution.
 
 ---
@@ -552,9 +528,9 @@ Implement persistent search history storage.
 
 ChatGPT assisted with:
 
-- SQLite selection.
+- SQLite database selection.
 - EF Core configuration.
-- Database entity mapping.
+- Entity mapping.
 - Repository implementation.
 - Database constraints.
 - Migration commands.
@@ -571,13 +547,13 @@ ChatGPT assisted with:
 
 ### Technical Decisions
 
-- Persist search history rather than external documents.
-- Use an application-generated GUID primary key.
+- Persist search history instead of external documents.
+- Use application-generated GUID identifiers.
 - Store normalized VIN values.
-- Store search timestamps in UTC.
-- Store document counts and source outcome flags.
-- Add an index on VIN.
-- Enforce database integrity constraints.
+- Store UTC timestamps.
+- Store search outcomes and source flags.
+- Index VIN values.
+- Apply database integrity constraints.
 - Use a scoped DbContext.
 - Exclude generated database files from Git.
 
@@ -585,30 +561,25 @@ ChatGPT assisted with:
 
 - VIN length equals 17.
 - Document count is non-negative.
-- Duration is non-negative.
-- SearchStatus belongs to supported values.
-- Search identifiers are unique.
+- Search duration is non-negative.
+- SearchStatus contains a supported value.
+- Primary keys are unique.
 
 ### Engineering Review
 
-SQLite satisfies the persistent database requirement
-without requiring separate database infrastructure.
+SQLite provides persistent storage without
+requiring a separate database server.
 
-The external dealership systems remain the source
-of truth for vehicle documents.
+Search history is treated as supporting
+operational information.
 
-Search history is supporting operational data.
-
-If history persistence fails, successfully
-retrieved documents remain available.
+A failed history write does not invalidate
+otherwise successful document retrieval.
 
 ### Outcome
 
-SQLite persistence and EF Core migrations
-were established.
-
-Actual database behaviour was subsequently
-verified through integration tests.
+SQLite persistence was implemented and later
+verified through actual database integration tests.
 
 ---
 
@@ -616,23 +587,23 @@ verified through integration tests.
 
 ### Objective
 
-Expose the document search endpoint and integrate
-API, Application and Infrastructure components.
+Expose the public document search API and
+integrate application components.
 
 ### AI Assistance
 
 ChatGPT assisted with:
 
 - Controller implementation.
-- REST endpoint routing.
-- HTTP status mapping.
+- REST routing.
+- HTTP response mapping.
 - ProblemDetails responses.
 - JSON enum serialization.
 - OpenAPI configuration.
 - Health endpoint configuration.
 - Dependency injection troubleshooting.
 
-### Implemented Endpoint
+### Endpoint
 
 GET /api/vehicles/{vin}/documents
 
@@ -644,35 +615,36 @@ GET /api/vehicles/{vin}/documents
 | PartialSuccess | 200 |
 | Successful empty result | 200 |
 | Invalid VIN | 400 |
-| Both sources fail | 503 |
-| Unexpected exception | 500 |
+| Both external sources fail | 503 |
+| Unexpected error | 500 |
 
-### Observed Development Issue
+### Observed Issue
 
-An InvalidOperationException occurred while
+During initial API execution, an
+InvalidOperationException occurred while
 activating VehicleDocumentsController.
 
-The running dependency injection container
-could not resolve IDocumentAggregationService.
+The dependency injection container could not
+resolve IDocumentAggregationService.
 
-### AI-Assisted Investigation
+### Investigation
 
 The investigation focused on:
 
 - Program.cs.
-- Aggregation service registration.
-- Application project references.
-- Required namespace imports.
-- Service registration before application build.
+- Application service registration.
+- Required namespaces.
+- Project references.
+- Registration before application build.
 - Application restart.
 
 ### Correction
 
-The aggregation service was registered using
-the scoped application interface.
+The aggregation service registration was
+included in the API composition root.
 
-Startup dependency validation was introduced
-using ValidateScopes and ValidateOnBuild.
+ValidateScopes and ValidateOnBuild were
+introduced as preventive improvements.
 
 ### Verification
 
@@ -683,16 +655,15 @@ A subsequent successful search returned:
 - Successful Sales retrieval.
 - Successful Service retrieval.
 
-The successful request demonstrates that the
-controller and aggregation dependency could
-be resolved in the subsequent execution.
+This demonstrated successful controller
+activation and dependency resolution.
 
-The exact original source-code cause was not
-independently established.
+The exact original source-code cause was
+not independently established.
 
 ### Outcome
 
-The REST API integration became operational.
+The REST API became operational.
 
 ---
 
@@ -700,33 +671,31 @@ The REST API integration became operational.
 
 ### Objective
 
-Improve external HTTP integration reliability
-through bounded retries and timeout strategies.
+Improve reliability using bounded HTTP retries
+and timeout strategies.
 
 ### AI Assistance
 
 ChatGPT assisted with:
 
-- Polly resilience strategy design.
-- Retryable HTTP status identification.
-- Per-attempt timeout configuration.
-- Total pipeline timeout configuration.
+- Polly resilience configuration.
+- Retryable failure identification.
+- Per-attempt timeouts.
+- Total pipeline timeouts.
 - Exponential backoff.
 - Jitter.
 - Retry-After support.
 - Cancellation handling.
 - Timeout exception translation.
 
-### Technical Decisions
-
-Production configuration:
+### Production Configuration
 
 | Setting | Value |
 |---|---|
 | Per-attempt timeout | 3 seconds |
 | Total pipeline timeout | 8 seconds |
 | Maximum retries | 1 |
-| Initial retry delay | 200 milliseconds |
+| Initial retry delay | 200 ms |
 | Backoff | Exponential |
 | Jitter | Enabled |
 | Retry-After support | Enabled |
@@ -734,7 +703,7 @@ Production configuration:
 ### Retryable Outcomes
 
 - HttpRequestException.
-- Eligible Polly attempt timeout.
+- Eligible Polly attempt timeouts.
 - HTTP 408.
 - HTTP 429.
 - HTTP 500.
@@ -745,43 +714,34 @@ Production configuration:
 ### Non-Retryable Outcomes
 
 - Permanent HTTP client errors.
-- Caller-requested cancellation.
-- Invalid external JSON.
-- Invalid external document metadata.
+- Caller cancellation.
+- Malformed external JSON.
+- External response validation failures.
 
 ### Engineering Review
 
-External document retrieval uses read-only
-HTTP GET operations.
+Read-only HTTP GET operations are appropriate
+for bounded retries.
 
-Bounded retries are appropriate for eligible
-transient failures.
+Retries may increase latency and dependency load.
 
-Retries can increase latency and dependency
-load, so the maximum retry count is limited.
+The eight-second timeout applies to the HTTP
+resilience pipeline.
 
-The eight-second timeout applies to the
-HTTP resilience pipeline.
+It does not guarantee an eight-second
+end-to-end controller response.
 
-It is not a strict end-to-end API response
-deadline.
+### Verification
 
-### Observed Verification
+An initial successful Polly HTTP attempt was
+observed during runtime execution.
 
-A successful runtime execution included a
-Polly initial attempt returning HTTP 200.
-
-This demonstrated normal HTTP pipeline execution.
-
-It did not independently demonstrate retry
-recovery or timeout enforcement.
+Dedicated HTTP resilience integration tests
+later verified retry and timeout behaviour.
 
 ### Outcome
 
 HTTP resilience policies were implemented.
-
-Dedicated Infrastructure integration tests
-were prepared later to verify their behaviour.
 
 ---
 
@@ -789,19 +749,18 @@ were prepared later to verify their behaviour.
 
 ### Objective
 
-Improve application visibility and troubleshooting.
+Provide diagnostic visibility into application
+behaviour and external integration reliability.
 
 ### AI Assistance
 
 ChatGPT assisted with:
 
 - Structured JSON logging.
-- Logging scopes.
 - Request correlation.
-- Application metrics.
-- Histogram design.
-- Custom ActivitySource instrumentation.
-- Health endpoint design.
+- Metric instrument design.
+- ActivitySource instrumentation.
+- Health endpoint configuration.
 - Local diagnostic commands.
 - Port conflict troubleshooting.
 
@@ -809,7 +768,7 @@ ChatGPT assisted with:
 
 - DocumentViewerMetrics.
 - DocumentViewerTracing.
-- JSON console logging.
+- Structured JSON logging.
 - X-Trace-Id response header.
 - Basic health endpoint.
 
@@ -831,50 +790,48 @@ ChatGPT assisted with:
 
 ### Technical Decisions
 
-- Use built-in .NET observability capabilities.
-- Use UTC timestamps.
-- Avoid intentionally logging complete VIN values
-  in custom application logs.
-- Use bounded metric dimensions.
-- Record external and overall operation durations.
-- Record persistence failures independently.
-- Avoid requiring paid cloud monitoring infrastructure.
+- Use built-in .NET instrumentation.
+- Use UTC log timestamps.
+- Use bounded telemetry dimensions.
+- Avoid intentionally logging full VIN values.
+- Record source-specific failures.
+- Record persistence failures separately.
+- Avoid requiring paid monitoring infrastructure.
 
 ### Observed Runtime Measurements
 
 | Measurement | Observed Value |
 |---|---:|
-| Sales duration | 1133 ms |
-| Service duration | 1295 ms |
+| Sales operation duration | 1133 ms |
+| Service operation duration | 1295 ms |
 | Overall search duration | 2732 ms |
 | Retrieved documents | 6 |
 
-These values represent one observed execution.
+These measurements represent one observed execution.
 
 They are not formal performance benchmark results.
 
 ### Development Issues
 
-A port conflict occurred when another MockApis
-process attempted to use port 5101.
+A port conflict occurred when starting an
+additional MockApis process on port 5101.
 
-A diagnostic connection issue also occurred
+A separate diagnostic connection issue occurred
 while attempting to monitor the main API.
 
 Process and port inspection were used to
-identify the appropriate application process.
+identify the appropriate running process.
 
 The developer reported completing the
 troubleshooting steps.
 
 ### Limitations
 
-- Full trace export is not configured.
-- Custom activities require a listener.
-- The health endpoint is a basic availability check.
-- Framework logging requires additional privacy review.
-- Diagnostic collection results were not independently
-  inspected.
+- Centralized telemetry export is not configured.
+- Custom activities require an interested listener.
+- Health monitoring is a basic availability check.
+- Framework logging requires further privacy review.
+- Full diagnostic collection was not independently inspected.
 
 ### Outcome
 
@@ -887,18 +844,17 @@ was established.
 
 ### Objective
 
-Establish automated testing and verify VIN
-validation and normalization.
+Establish the automated test project and
+verify VIN validation.
 
 ### AI Assistance
 
 ChatGPT assisted with:
 
 - xUnit project configuration.
-- Moq dependency configuration.
+- Moq configuration.
 - Coverlet configuration.
-- Unit test structure.
-- Parameterized testing.
+- Parameterized tests.
 - Boundary value analysis.
 - Negative test scenarios.
 - Test naming conventions.
@@ -908,21 +864,21 @@ ChatGPT assisted with:
 - Create a separate unit test project.
 - Target .NET 10.
 - Reference Application and Domain.
-- Use xUnit for automated tests.
-- Use Moq for dependency isolation.
-- Use Coverlet for coverage measurement.
-- Apply Arrange, Act, Assert.
+- Use xUnit.
+- Use Moq where dependency isolation is required.
+- Use Coverlet for coverage collection.
+- Follow Arrange, Act, Assert.
 - Exclude generated test results from Git.
 
 ### Implementation Correction
 
-The unit test project had initially not been
-created when the workflow advanced to VIN testing.
+The workflow initially advanced to VIN testing
+before the unit test project had been created.
 
-The project setup was revisited before continuing.
+The project setup was revisited before proceeding.
 
-This prevented an incomplete development milestone
-from being incorrectly treated as implemented.
+This highlighted the importance of confirming
+actual development progress.
 
 ### Test File
 
@@ -933,7 +889,7 @@ VinValidatorTests.cs
 | Category | Cases |
 |---|---:|
 | Valid VIN formats | 7 |
-| Invalid VIN lengths | 4 |
+| Invalid lengths | 4 |
 | Prohibited characters | 6 |
 | Invalid characters | 10 |
 | Null and whitespace | 6 |
@@ -944,28 +900,24 @@ VinValidatorTests.cs
 
 ### Verification
 
-Developer-reported execution result:
+Developer-reported results:
 
 - Passed: 43.
 - Failed: 0.
 
 ### Engineering Review
 
-Normalization and validation are separate
+Normalization and validation have separate
 responsibilities.
 
-Malformed identifiers must not be silently
-repaired into different vehicle identifiers.
+Malformed internal characters must not be
+silently removed.
 
-The validator checks format only.
-
-Actual vehicle existence and checksum validation
-are outside the selected assessment scope.
+The implementation verifies VIN format only.
 
 ### Outcome
 
-The VIN validation suite was successfully
-verified through 43 reported passing tests.
+VIN validation and normalization were verified.
 
 ---
 
@@ -973,37 +925,30 @@ verified through 43 reported passing tests.
 
 ### Objective
 
-Verify the core document aggregation business
-logic independently of real infrastructure.
+Verify core aggregation logic independently
+of HTTP and database infrastructure.
 
 ### AI Assistance
 
 ChatGPT assisted with:
 
-- Mock dependency configuration.
-- Synthetic document creation.
-- Success and failure test scenarios.
+- Moq configuration.
+- Synthetic document helpers.
+- Success and failure scenarios.
+- Sorting assertions.
+- Duplicate identifier scenarios.
 - Repository interaction verification.
-- Sorting tests.
-- Duplicate identifier tests.
-- Exception propagation tests.
+- Unexpected exception propagation.
 
 ### Test File
 
 DocumentAggregationServiceTests.cs
 
-### Test Dependencies
-
-- ISalesApiClient mock.
-- IServiceApiClient mock.
-- ISearchHistoryRepository mock.
-- NullLogger.
-
 ### Test Scenarios
 
 | No. | Scenario |
 |---:|---|
-| 1 | Both external APIs succeed |
+| 1 | Both APIs succeed |
 | 2 | Sales API fails |
 | 3 | Service API fails |
 | 4 | Both APIs fail |
@@ -1026,29 +971,26 @@ DocumentAggregationServiceTests.cs
 
 ### Engineering Review
 
-Mocks allow deterministic dependency behaviour.
+Mocked dependencies make business outcomes
+deterministic.
 
-Repository verification confirms that the
-Application layer requests persistence.
+Repository interaction verification does
+not prove actual SQLite persistence.
 
-It does not independently prove that the
-database stores the record.
-
-Unexpected programming errors must propagate
-rather than be hidden as partial business results.
+Unexpected application exceptions must
+propagate instead of being hidden.
 
 ### Verification
 
-Developer-reported execution result:
+Developer-reported results:
 
-- New passing tests: 20.
-- Cumulative passing tests: 63.
-- Failed tests: 0.
+- New tests passed: 20.
+- Cumulative tests passed: 63.
+- Failed: 0.
 
 ### Outcome
 
-Core aggregation logic and expected failure
-handling were verified.
+Core document aggregation logic was verified.
 
 ---
 
@@ -1056,47 +998,44 @@ handling were verified.
 
 ### Objective
 
-Verify concurrent execution, cancellation
-propagation and persistence ordering.
+Verify asynchronous operation ordering,
+cancellation and persistence coordination.
 
 ### AI Assistance
 
 ChatGPT assisted with:
 
-- TaskCompletionSource implementation.
-- Controlled asynchronous test design.
-- CancellationTokenSource usage.
-- Cancellation propagation verification.
-- Test safety timeouts.
+- TaskCompletionSource.
+- Controlled asynchronous operations.
+- CancellationTokenSource.
+- Token propagation assertions.
+- Bounded test safety timeouts.
+- Task cleanup.
 - Persistence ordering verification.
-- Controlled task cleanup.
+
+### Technical Decisions
+
+- Avoid fixed elapsed-time performance assertions.
+- Verify both external operations start concurrently.
+- Use RunContinuationsAsynchronously.
+- Use a five-second safety timeout.
+- Release controlled tasks in finally blocks.
+- Distinguish client and external cancellation.
 
 ### Test File
 
 DocumentAggregationConcurrencyTests.cs
 
-### Technical Decisions
-
-- Avoid fixed elapsed-time concurrency assertions.
-- Use TaskCompletionSource to control operations.
-- Use RunContinuationsAsynchronously.
-- Verify both operations start before either completes.
-- Use a five-second test safety timeout.
-- Verify original token propagation.
-- Release pending operations in finally blocks.
-- Distinguish client cancellation from independent
-  external cancellation.
-
 ### Test Scenarios
 
 | No. | Scenario |
 |---:|---|
-| 1 | Both external operations start concurrently |
-| 2 | Sales completes before Service |
-| 3 | Service completes before Sales |
-| 4 | Cancellation before execution |
+| 1 | Concurrent external operation initiation |
+| 2 | Sales completes first |
+| 3 | Service completes first |
+| 4 | Pre-cancelled request |
 | 5 | Cancellation during retrieval |
-| 6 | Cancellation token reaches both APIs |
+| 6 | Cancellation token reaches APIs |
 | 7 | Cancellation token reaches repository |
 | 8 | Independent external cancellation |
 | 9 | Cancellation during persistence |
@@ -1104,33 +1043,31 @@ DocumentAggregationConcurrencyTests.cs
 
 ### Engineering Review
 
-Task.WhenAll alone does not prove correct
-concurrent execution ordering.
+Task.WhenAll alone does not prove the correct
+concurrency behaviour.
 
-The tests hold external responses in a pending
-state and verify both operations have started.
+Controlled pending operations verify that both
+dependencies start before either completes.
 
-This detects a sequential implementation without
-depending on normal machine execution speed.
+The test fails if execution becomes sequential.
 
 EF Core DbContext is not thread-safe.
 
-Persistence occurs only after both external
-operations have completed.
+Persistence is coordinated after both external
+operations complete.
 
 ### Verification
 
-Developer-reported execution result:
+Developer-reported results:
 
-- New passing tests: 10.
-- Cumulative passing tests: 73.
-- Failed tests: 0.
+- New tests passed: 10.
+- Cumulative tests passed: 73.
+- Failed: 0.
 
 ### Outcome
 
-Concurrent execution, cooperative cancellation
-and persistence coordination were verified
-at the Application layer.
+Application-layer concurrency and cooperative
+cancellation were verified.
 
 ---
 
@@ -1139,21 +1076,20 @@ at the Application layer.
 ### Objective
 
 Verify the actual ASP.NET Core request pipeline
-and public REST API contract.
+and public HTTP contract.
 
 ### AI Assistance
 
 ChatGPT assisted with:
 
-- Integration test project creation.
-- WebApplicationFactory configuration.
-- Test dependency replacement.
+- Integration test project configuration.
+- WebApplicationFactory.
+- ConfigureTestServices.
+- Dependency replacement.
 - HTTP response verification.
-- JSON contract verification.
-- ProblemDetails assertions.
-- OpenAPI verification.
-- Trace header verification.
-- Test isolation and resource cleanup.
+- JSON contract assertions.
+- Error handling tests.
+- Test host isolation.
 
 ### Implemented Components
 
@@ -1162,67 +1098,62 @@ ChatGPT assisted with:
 
 ### Technical Decisions
 
-- Create a dedicated integration test project.
-- Use Microsoft.AspNetCore.Mvc.Testing.
-- Host the actual API in process.
+- Host the real ASP.NET Core application.
 - Retain the actual controller.
-- Retain the actual aggregation service.
-- Replace external API clients with mocks.
-- Replace the repository with a mock.
-- Verify actual HTTP response status codes.
-- Inspect the public JSON response.
-- Create isolated factory instances.
-- Dispose HTTP clients and test hosts.
+- Retain actual aggregation logic.
+- Mock external API clients.
+- Mock the persistence repository.
+- Verify actual HTTP status codes.
+- Inspect public JSON responses.
+- Use isolated test factories.
+- Dispose test resources.
 
 ### Test Scenarios
 
 | No. | Scenario |
 |---:|---|
-| 1 | Successful document search |
-| 2 | Document source identification |
-| 3 | Newest-first sorting |
-| 4 | Lowercase VIN normalization |
+| 1 | Successful search |
+| 2 | Source identification |
+| 3 | Document sorting |
+| 4 | VIN normalization |
 | 5 | Invalid VIN length |
 | 6 | Prohibited VIN character |
 | 7 | Unknown vehicle |
-| 8 | Sales API failure |
-| 9 | Service API failure |
-| 10 | Both external APIs fail |
+| 8 | Sales failure |
+| 9 | Service failure |
+| 10 | Total external failure |
 | 11 | Simulated external timeout |
 | 12 | Persistence failure tolerance |
-| 13 | Unexpected application exception |
+| 13 | Unexpected exception |
 | 14 | Health endpoint |
 | 15 | OpenAPI specification |
-| 16 | Request correlation header |
+| 16 | Correlation header |
 | 17 | Unknown route |
 | 18 | Search history interaction |
 
 ### Engineering Review
 
-Unit tests verify isolated components.
+Integration tests verify actual routing,
+dependency injection, controller activation,
+middleware and serialization.
 
-REST integration tests verify routing,
-controller activation, dependency injection,
-middleware, business logic and JSON
-serialization working together.
+Controlled dependencies allow repeatable
+success and failure scenarios.
 
-External API and persistence mocks provide
-controlled test scenarios.
-
-Actual HTTP resilience and SQLite storage
-require separate verification.
+Actual SQLite and HTTP resilience require
+separate Infrastructure tests.
 
 ### Verification
 
-The subsequent developer-reported result of
-103 passing automated tests includes this suite.
+Developer-reported results, confirmed through
+the subsequent cumulative test execution:
 
-Reported REST API integration tests: 18 passed.
+- REST integration tests passed: 18.
+- Cumulative tests: 91.
 
 ### Outcome
 
-API and Application layer integration
-was verified through the public HTTP contract.
+REST API and Application integration were verified.
 
 ---
 
@@ -1230,20 +1161,19 @@ was verified through the public HTTP contract.
 
 ### Objective
 
-Verify actual SQLite storage, EF Core migrations,
-database constraints and repository behaviour.
+Verify actual database storage, migrations,
+constraints and repository behaviour.
 
 ### AI Assistance
 
 ChatGPT assisted with:
 
-- Temporary database isolation.
-- Database helper implementation.
-- Migration verification.
-- Repository integration tests.
-- Constraint verification.
+- Temporary SQLite databases.
+- Migration execution.
+- Repository testing.
+- Database integrity assertions.
 - Duplicate key testing.
-- Persistence cancellation testing.
+- Cancellation verification.
 - Resource cleanup.
 
 ### Implemented Components
@@ -1253,71 +1183,55 @@ ChatGPT assisted with:
 
 ### Technical Decisions
 
-- Use the actual SQLite database provider.
-- Use the actual AppDbContext.
+- Use actual SQLite.
+- Use actual AppDbContext.
 - Use the actual repository.
-- Apply existing EF Core migrations.
-- Create a unique temporary database per test.
-- Disable connection pooling for test databases.
-- Use separate write and read DbContext instances.
-- Use AsNoTracking for read-only verification.
-- Verify database-specific constraint exceptions.
-- Remove temporary databases after testing.
+- Apply committed migrations.
+- Create isolated temporary database files.
+- Disable test database connection pooling.
+- Use separate write and read contexts.
+- Use AsNoTracking for read-only assertions.
+- Verify database-specific constraint errors.
+- Remove temporary test databases.
 
 ### Test Scenarios
 
 | No. | Scenario |
 |---:|---|
-| 1 | Database migration execution |
+| 1 | Database migrations |
 | 2 | Successful search persistence |
 | 3 | Partial search persistence |
 | 4 | Failed search persistence |
 | 5 | Multiple searches for the same VIN |
 | 6 | Persistence across reopened connections |
 | 7 | Invalid VIN length constraint |
-| 8 | Negative document count constraint |
-| 9 | Negative duration constraint |
-| 10 | Unsupported SearchStatus constraint |
+| 8 | Negative document count |
+| 9 | Negative duration |
+| 10 | Unsupported SearchStatus |
 | 11 | Duplicate primary key |
 | 12 | Pre-cancelled persistence |
 
 ### Engineering Review
 
-Mock repositories cannot independently prove
-real database persistence.
+Actual SQLite tests verify relational behaviour
+that mocked repositories cannot demonstrate.
 
-Using separate DbContext instances verifies
-data is read from persistent storage rather
-than an existing change tracker.
-
-Using actual migrations verifies that the
-committed database schema can be created.
-
-Database constraints complement Application
-layer validation.
+Independent read contexts confirm that data
+exists in persistent storage rather than only
+in EF Core change tracking.
 
 ### Verification
 
-Developer-reported execution result:
+Developer-reported results:
 
-- New SQLite tests: 12 passed.
-- Cumulative automated tests: 103 passed.
-- Failed tests: 0.
-
-### Limitations
-
-The tests do not verify:
-
-- Production database scalability.
-- Distributed database availability.
-- High-concurrency write workloads.
-- Backup and recovery.
-- Cancellation of an already committed transaction.
+- New tests passed: 12.
+- Cumulative tests passed: 103.
+- Failed: 0.
 
 ### Outcome
 
-Actual SQLite persistence, migration execution
-and database integrity were verified.
+SQLite persistence, migrations and database
+integrity constraints were verified.
 
 ---
 
@@ -1325,27 +1239,26 @@ and database integrity were verified.
 
 ### Objective
 
-Verify actual Infrastructure HTTP client behaviour,
-retry execution, timeout policies, cancellation
-and external response validation.
+Verify actual Infrastructure HTTP clients,
+retry execution, timeout policies and
+external response validation.
 
 ### AI Assistance
 
 ChatGPT assisted with:
 
-- Controlled HTTP transport design.
-- HttpMessageHandler implementation.
+- Controlled HttpMessageHandler design.
+- Production dependency registration testing.
 - HTTP attempt counting.
-- Isolated dependency injection configuration.
-- Production resilience pipeline testing.
-- Retry recovery tests.
-- Retry exhaustion tests.
-- Permanent failure tests.
-- Timeout verification.
-- Cancellation verification.
-- External JSON validation.
+- Transient failure simulation.
+- Permanent failure simulation.
+- Retry recovery.
+- Retry exhaustion.
+- Timeout enforcement.
+- Cancellation testing.
+- Response validation testing.
 
-### Implemented Test Components
+### Implemented Components
 
 ControlledHttpMessageHandler:
 
@@ -1354,28 +1267,25 @@ cancellable delays, attempt counting and URI recording.
 
 ResilienceTestHost:
 
-Registers the production Infrastructure
-implementation with isolated test configuration.
+Registers the actual Infrastructure implementation
+using isolated test configuration.
 
 ExternalApiResilienceTests:
 
-Contains integration tests for actual HTTP
-client behaviour and resilience policy execution.
+Verifies real external client and Polly behaviour.
 
 ### Technical Decisions
 
-- Retain the real SalesApiClient.
-- Retain the real ServiceApiClient.
 - Retain production Infrastructure registration.
+- Retain actual SalesApiClient.
+- Retain actual ServiceApiClient.
 - Retain IHttpClientFactory.
-- Retain actual Polly resilience strategies.
+- Retain actual resilience strategies.
 - Replace only the primary HTTP transport.
-- Use controlled synthetic HTTP responses.
 - Count actual transport invocations.
-- Use shorter timeout values during testing.
-- Observe CancellationToken in pending operations.
-- Avoid actual external network dependencies.
-- Preserve production configuration.
+- Use controlled synthetic responses.
+- Use shorter timeout values in test configuration.
+- Observe cancellation tokens in delayed operations.
 
 ### Test Scenarios
 
@@ -1384,109 +1294,229 @@ client behaviour and resilience policy execution.
 | 1 | Successful Sales request |
 | 2 | Successful Service request |
 | 3 | HTTP 503 followed by recovery |
-| 4 | Service API transient failure recovery |
+| 4 | Service transient failure recovery |
 | 5 | Retry exhaustion |
 | 6 | HTTP 400 without retry |
 | 7 | HTTP 401 without retry |
 | 8 | HTTP 404 without retry |
 | 9 | HTTP 429 with Retry-After |
 | 10 | Network exception followed by recovery |
-| 11 | Retry disabled through configuration |
+| 11 | Retry disabled |
 | 12 | Per-attempt timeout followed by recovery |
-| 13 | Timeout on both attempts |
-| 14 | Total pipeline timeout during retry delay |
-| 15 | Cancellation before HTTP execution |
-| 16 | Cancellation during HTTP execution |
-| 17 | Malformed external JSON |
+| 13 | Both attempts time out |
+| 14 | Total timeout during retry delay |
+| 15 | Pre-cancelled HTTP request |
+| 16 | Cancellation during HTTP operation |
+| 17 | Malformed JSON |
 | 18 | External VIN mismatch |
-| 19 | Successful empty document response |
+| 19 | Successful empty response |
 | 20 | Correct endpoint and source mapping |
 
 ### Engineering Review
 
-Application-layer mocks verify business outcomes
-but cannot prove actual retry policy execution.
+Mocking an Application-layer HTTP dependency
+does not prove actual retry execution.
 
-The HTTP resilience tests execute production
-client registrations and resilience handlers.
+The resilience tests retain production HTTP
+handlers while controlling the network transport.
 
-Only the underlying network transport
-is replaced.
+Attempt counters verify that one application
+operation produces additional HTTP attempts
+only when the resilience strategy permits them.
 
-The controlled handler records each HTTP attempt.
+Timeout tests use pending operations that
+observe cancellation tokens.
 
-This allows one client operation to be verified
-as producing multiple transport attempts when
-an eligible transient failure occurs.
+Actual Polly policies cancel these operations.
 
-### Timeout Verification
-
-The timeout tests use pending HTTP operations
-that observe cancellation tokens.
-
-The actual resilience policy is responsible
-for cancelling those operations.
-
-Timeout exceptions are not manually injected
-for the actual timeout enforcement tests.
-
-The original task state is checked to distinguish
-a client-generated TimeoutException from the
-test safety timeout.
+The tests distinguish client-generated timeout
+exceptions from test safety timeouts by
+checking the original operation state.
 
 ### Retry-After Verification
 
-One test verifies successful recovery after
-HTTP 429 containing a Retry-After header.
+The HTTP 429 recovery scenario includes
+a Retry-After response header.
 
-Another test uses a Retry-After delay exceeding
-the total pipeline timeout.
+The total timeout scenario uses a Retry-After
+delay exceeding the pipeline budget.
 
-The latter verifies that the overall pipeline
-stops before starting another transport attempt.
-
-The exact Retry-After delay duration is not
+The exact delay duration is not independently
 measured by the recovery test.
 
 ### Verification
 
-- Previously reported passing tests: 103.
-- New HTTP resilience test cases: 20.
-- Expected cumulative automated tests: 123.
-- HTTP resilience test execution: Pending confirmation.
-- Retry recovery: Pending confirmation.
-- Retry exhaustion: Pending confirmation.
-- Timeout enforcement: Pending confirmation.
-- Cancellation behaviour: Pending confirmation.
-- Combined test execution: Pending confirmation.
-- Final code coverage: Pending measurement.
+Developer-reported results:
+
+- New HTTP resilience tests passed: 20.
+- Cumulative automated tests passed: 123.
+- Failed: 0.
 
 ### Limitations
 
-The controlled HTTP transport does not
-independently verify:
+Controlled HTTP transport does not independently
+verify:
 
 - DNS resolution.
 - TCP connection establishment.
 - TLS negotiation.
-- Real network packet loss.
-- External server availability.
-- External server cancellation behaviour.
-- Production workload scalability.
+- Real external server availability.
+- Actual network packet loss.
+- Production workload performance.
 - Complete response-body timeout coverage.
-- Strict end-to-end application deadlines.
-
-A running-process smoke test remains necessary
-before final assessment submission.
+- Strict end-to-end controller deadlines.
 
 ### Outcome
 
-A dedicated Infrastructure integration test
-suite was prepared for actual HTTP resilience
-and client behaviour verification.
+Actual HTTP client behaviour, retry recovery,
+retry exhaustion, configured timeout strategies
+and cancellation were verified by the
+reported passing integration test suite.
 
-Execution results must be recorded before
-marking this session as verified.
+---
+
+## Session 17 - Combined Code Coverage and Gap Analysis
+
+### Objective
+
+Measure production code coverage across the
+complete automated test suite and identify
+meaningful verification gaps.
+
+### Previous Verification
+
+All 123 automated tests were reported passed.
+
+| Test Suite | Passed |
+|---|---:|
+| VIN validation | 43 |
+| Document aggregation | 20 |
+| Concurrency and cancellation | 10 |
+| REST API integration | 18 |
+| SQLite persistence | 12 |
+| HTTP resilience | 20 |
+| Total | 123 |
+
+### AI Assistance
+
+ChatGPT assisted with:
+
+- Coverlet configuration.
+- ReportGenerator installation guidance.
+- Fresh coverage execution.
+- XML coverage report merging.
+- HTML report generation.
+- Assembly filtering.
+- Coverage summary extraction.
+- Coverage gap identification.
+- Internal engineering coverage targets.
+
+### Technical Decisions
+
+- Use Coverlet for coverage collection.
+- Use ReportGenerator for combined reporting.
+- Use a fresh coverage run.
+- Keep unit and integration results separately.
+- Exclude test assemblies.
+- Exclude generated code by attribute.
+- Evaluate line and branch coverage.
+- Generate human-readable and machine-readable reports.
+- Prioritize meaningful business logic coverage.
+- Avoid tests written only to increase percentages.
+
+### Coverage Configuration
+
+File:
+
+coverlet.runsettings
+
+Expected report formats:
+
+- HTML.
+- TextSummary.
+- MarkdownSummary.
+- Cobertura.
+- Coverage badges.
+
+### Internal Engineering Targets
+
+| Metric | Target |
+|---|---:|
+| Combined production line coverage | 85% |
+| Combined branch coverage | 80% |
+| Application line coverage | 90% |
+| Core aggregation line coverage | 95% |
+
+These values are internal engineering goals.
+
+They are not official Keyloop assessment
+coverage requirements.
+
+### Preliminary Coverage Review
+
+Potential areas for additional verification:
+
+- Null external JSON responses.
+- Missing external document identifiers.
+- Missing external document names.
+- Null documents inside external collections.
+- Service API response validation.
+- Invalid external configuration.
+- Application metric measurements.
+- Custom tracing activity attributes.
+- Mock API simulation endpoints.
+
+These are potential gaps based on the test
+design, not confirmed uncovered code.
+
+### Coverage Measurements
+
+| Metric | Actual Result |
+|---|---|
+| Overall line coverage | Pending report review |
+| Overall branch coverage | Pending report review |
+| API coverage | Pending report review |
+| Application coverage | Pending report review |
+| Domain coverage | Pending report review |
+| Infrastructure coverage | Pending report review |
+| MockApis coverage | Not yet established |
+
+### Engineering Review
+
+Passing tests does not prove every production
+code path has been exercised.
+
+Line coverage measures executed code lines.
+
+Branch coverage measures exercised decision
+outcomes.
+
+Coverage reports should be evaluated together
+with meaningful assertions and requirements.
+
+An assembly that is not loaded by the tests
+may be absent from the coverage report.
+
+An absent assembly must not be interpreted
+as fully covered.
+
+### Verification
+
+- Previously reported passing tests: 123.
+- Previously reported failed tests: 0.
+- Coverage reporting procedure: Prepared.
+- Fresh coverage execution: Pending confirmation.
+- Combined HTML report: Pending confirmation.
+- Actual coverage measurements: Pending.
+- Coverage gap analysis: Pending report review.
+
+### Outcome
+
+A reproducible combined coverage reporting
+procedure was prepared.
+
+Final coverage results will be recorded after
+inspection of the locally generated report.
 
 ---
 
@@ -1497,216 +1527,192 @@ marking this session as verified.
 | Architecture | Lightweight Clean Architecture | Maintainability and testability |
 | Backend | ASP.NET Core | Structured REST implementation |
 | Runtime | .NET 10 | Modern .NET platform |
-| External communication | Typed HTTP clients | Independent source integration |
+| HTTP clients | Typed clients | Source-specific integration |
 | Concurrency | Task.WhenAll | Overlapping external I/O |
-| Persistence | SQLite | Simple persistent local storage |
+| Persistence | SQLite | Local persistent storage |
 | ORM | EF Core | Mapping and migrations |
 | Document storage | Live retrieval | Avoid stale document duplication |
-| Partial failure | Preserve successful source results | Maintain useful availability |
-| Total failure | HTTP 503 | Explicit dependency unavailability |
-| Retry | Maximum one retry | Limit retry amplification |
-| Timeout | Per-attempt and total pipeline budgets | Bound external pipeline waiting |
-| Logging | Structured JSON | Troubleshooting and correlation |
+| Partial failure | Preserve successful documents | Maintain useful availability |
+| Total failure | HTTP 503 | Explicit unavailability |
+| Retry | Maximum one retry | Bound retry amplification |
+| Timeout | Attempt and total pipeline budgets | Limit external waiting |
+| Logging | Structured JSON | Diagnostic visibility |
 | Metrics | System.Diagnostics.Metrics | Built-in instrumentation |
-| Tracing | ActivitySource | Distributed tracing readiness |
-| Unit testing | xUnit and Moq | Isolated business logic verification |
-| API integration | WebApplicationFactory | Public HTTP contract verification |
-| Database integration | Real temporary SQLite files | Verify relational behaviour |
-| HTTP integration | Controlled transport handler | Verify actual resilience policies |
+| Tracing | ActivitySource | Tracing readiness |
+| Unit testing | xUnit and Moq | Isolated verification |
+| REST integration | WebApplicationFactory | HTTP contract verification |
+| Database integration | File-backed SQLite | Real relational verification |
+| HTTP integration | Controlled transport | Actual resilience verification |
+| Coverage | Coverlet and ReportGenerator | Combined coverage analysis |
 
 ---
 
-## 7. AI-Assisted Corrections and Lessons
+## 7. AI-Assisted Corrections and Engineering Lessons
 
 ### 7.1 Dependency Injection
 
-Initial runtime dependency resolution failed
-during controller activation.
+Initial controller activation failed due to
+an unresolved aggregation service dependency.
 
-Reviewing service registration and introducing
-startup validation improved reliability.
+Service registration was reviewed and
+startup validation was introduced.
 
-### 7.2 Development Milestone Verification
+### 7.2 Milestone Verification
 
-The unit test setup was initially assumed
-complete before the test project existed.
+The unit test project setup was initially
+assumed complete before the project existed.
 
-The workflow returned to the project setup
-stage and verified its creation before continuing.
+The workflow returned to project creation
+before continuing.
 
-This demonstrated the importance of confirming
-actual implementation progress.
+Actual implementation progress must be
+confirmed instead of assumed.
 
 ### 7.3 Timeout Scope
 
-The original timeout terminology required
-additional precision.
+The timeout terminology was refined.
 
-The configured total HTTP resilience timeout
-does not guarantee a strict end-to-end
-application deadline.
-
-The documentation was corrected to reflect
-the actual policy scope.
+The total HTTP resilience timeout does not
+guarantee a strict end-to-end application
+response deadline.
 
 ### 7.4 Mocking Limitations
 
-Mocked repository interactions do not prove
-actual data persistence.
+Mocked repositories do not prove persistence.
 
-Mocked HTTP client exceptions do not prove
-actual Polly retry execution.
+Mocked HTTP dependency failures do not
+prove actual Polly policy execution.
 
-Dedicated Infrastructure tests were introduced
-to address these gaps.
+Separate Infrastructure tests address
+these limitations.
 
 ### 7.5 Concurrency Verification
 
-Timing-based concurrency assertions can be
-unreliable across different environments.
+Elapsed-time assertions may be unreliable.
 
-TaskCompletionSource was selected to verify
-execution ordering more deterministically.
+TaskCompletionSource verifies operation
+ordering without depending on normal
+machine performance.
 
-### 7.6 Privacy Considerations
+### 7.6 Sensitive Data
 
-Application logs, metric tags and trace tags
-should not contain unnecessary vehicle identifiers.
+VINs and document metadata require careful
+handling in logs and diagnostic information.
 
-Framework and diagnostic output still require
-production privacy review.
+Custom application telemetry avoids full
+VIN values where intentionally controlled.
+
+Further framework-level privacy review
+is required before production deployment.
 
 ### 7.7 Documentation Accuracy
 
-Implementation documentation must distinguish:
+Documentation distinguishes:
 
 - Implemented functionality.
-- Expected behaviour.
 - Observed runtime behaviour.
 - Developer-reported test results.
+- Expected results.
 - Pending verification.
 - Future improvements.
 
-AI-generated expected results must not be
-presented as completed verification.
+AI-generated expected results are not
+presented as measured evidence.
 
 ---
 
-## 8. Current Automated Test Results
+## 8. Final Automated Testing Summary
 
-| Test Suite | Cases | Status |
-|---|---:|---|
-| VIN validation | 43 | Reported passed |
-| Document aggregation | 20 | Reported passed |
-| Concurrency and cancellation | 10 | Reported passed |
-| REST API integration | 18 | Reported passed |
-| SQLite persistence | 12 | Reported passed |
-| HTTP resilience | 20 | Pending confirmation |
-| Total | 123 | 103 reported passed |
+| Test Suite | Passed | Failed |
+|---|---:|---:|
+| VIN validation | 43 | 0 |
+| Document aggregation | 20 | 0 |
+| Concurrency and cancellation | 10 | 0 |
+| REST API integration | 18 | 0 |
+| SQLite persistence | 12 | 0 |
+| HTTP resilience | 20 | 0 |
+| Total | 123 | 0 |
+
+Unit tests:
+
+73 passed.
+
+Integration tests:
+
+50 passed.
 
 The developer reported successful execution
-of all 103 previously implemented tests.
+of all 123 automated tests.
 
-The remaining 20 HTTP resilience tests require
-local execution confirmation.
-
-A final combined coverage report has not yet
-been inspected.
+The raw test result artifacts have not been
+independently inspected in this journal.
 
 ---
 
-## 9. Quality Assurance Strategy
-
-The final assessment review will verify:
-
-- Successful solution compilation.
-- Reproducible dependency restoration.
-- Correct architecture dependencies.
-- Successful local application startup.
-- Expected API responses.
-- Accurate document aggregation.
-- Partial failure behaviour.
-- Total failure behaviour.
-- Cancellation propagation.
-- SQLite persistence.
-- HTTP retry execution.
-- Timeout enforcement.
-- Automated test results.
-- Code coverage.
-- Configuration consistency.
-- Sensitive data handling.
-- Documentation accuracy.
-- README reproducibility.
-
-High code coverage will not be treated as
-the sole measure of correctness.
-
-Meaningful assertions and business requirement
-coverage remain essential.
-
----
-
-## 10. Security and Responsible AI Usage
+## 9. Responsible AI Usage
 
 The assessment uses synthetic vehicle data.
 
-No real customer document content is required.
+Production credentials, access tokens and
+confidential customer information are not
+required for this implementation.
 
-The development process should not provide AI
-tools with production credentials, access tokens
-or confidential customer data.
-
-AI-generated code should be reviewed for:
+AI-generated code should be evaluated for:
 
 - Incorrect assumptions.
 - Security vulnerabilities.
-- Unsafe exception handling.
 - Sensitive data exposure.
+- Incorrect exception handling.
 - Unnecessary dependencies.
 - Incorrect concurrency behaviour.
 - Invalid API contracts.
-- Incomplete tests.
+- Incomplete assertions.
+- Unsupported implementation claims.
 
-Production authentication, authorization and
-deployment hardening remain outside the
-current assessment implementation.
+The developer remains responsible for
+review and verification.
 
 ---
 
-## 11. Remaining Development Activities
+## 10. Remaining Final Verification
 
-- Execute and verify all HTTP resilience tests.
-- Generate combined HTML code coverage.
-- Review uncovered business logic.
-- Complete final code review.
-- Complete configuration and security review.
-- Execute running-process smoke tests.
-- Verify final database persistence.
+Before assessment submission:
+
+- Confirm fresh coverage execution.
+- Inspect combined HTML coverage results.
+- Evaluate uncovered business logic.
+- Complete source code review.
+- Complete security and configuration review.
+- Perform final running-process smoke tests.
+- Verify final application database persistence.
+- Confirm normal simulation settings.
 - Complete README.md.
-- Add the README AI Collaboration Narrative.
-- Reconcile documentation with actual results.
-- Prepare the assessment video.
-- Prepare for the technical walkthrough.
+- Include the AI Collaboration Narrative in README.
+- Confirm clean Git repository status.
+- Complete the assessment video.
 
 ---
 
-## 12. Conclusion
+## 11. Conclusion
 
-Generative AI contributed to requirement analysis,
-architecture exploration, implementation guidance,
-debugging, automated testing and documentation.
+Generative AI contributed to requirement
+analysis, architecture, implementation,
+debugging, testing and documentation.
 
-The development process progressed incrementally
+The project was developed incrementally
 through independently verifiable stages.
 
-AI-generated recommendations were refined
-through local execution, observed runtime
-issues and automated test development.
+Runtime issues and automated tests were
+used to refine AI-generated proposals.
 
-The solution demonstrates the use of AI as
-an engineering collaborator rather than a
-substitute for technical understanding.
+The reported 123 passing automated tests
+provide evidence of verification across
+business logic, concurrency, REST contracts,
+SQLite persistence and HTTP resilience.
 
-The developer remains responsible for final
-correctness, verification and assessment
-submission quality.
+Coverage measurements and final submission
+checks remain subject to actual review.
+
+The collaboration demonstrates AI-assisted
+engineering supported by developer ownership,
+technical understanding and verification.

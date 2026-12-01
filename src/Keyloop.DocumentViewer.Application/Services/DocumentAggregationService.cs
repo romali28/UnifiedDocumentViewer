@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Text.Json;
 using Keyloop.DocumentViewer.Application.DTOs;
 using Keyloop.DocumentViewer.Application.Interfaces;
+using Keyloop.DocumentViewer.Application.Observability;
 using Keyloop.DocumentViewer.Application.Validators;
 using Keyloop.DocumentViewer.Domain.Entities;
 using Keyloop.DocumentViewer.Domain.Enums;
@@ -17,7 +18,8 @@ public class DocumentAggregationService
     private readonly IServiceApiClient _serviceApiClient;
     private readonly ISearchHistoryRepository _repository;
 
-    private readonly ILogger<DocumentAggregationService> _logger;
+    private readonly ILogger<DocumentAggregationService>
+        _logger;
 
     public DocumentAggregationService(
         ISalesApiClient salesApiClient,
@@ -48,13 +50,27 @@ public class DocumentAggregationService
 
         cancellationToken.ThrowIfCancellationRequested();
 
+        using var activity =
+            DocumentViewerTracing.ActivitySource.StartActivity(
+                "DocumentSearch");
+
+        using var logScope = _logger.BeginScope(
+            new Dictionary<string, object?>
+            {
+                ["TraceId"] =
+                    Activity.Current?.TraceId.ToString()
+                    ?? "Unavailable"
+            });
+
+        DocumentViewerMetrics.RecordSearchStarted();
+
         var searchedAt = DateTimeOffset.UtcNow;
         var stopwatch = Stopwatch.StartNew();
 
         _logger.LogInformation(
             "Vehicle document search started.");
 
-        // Start both external API operations concurrently.
+        // Start both external operations concurrently.
 
         var salesTask = FetchDocumentsAsync(
             DocumentSource.Sales,
@@ -74,14 +90,10 @@ public class DocumentAggregationService
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        // Determine failed sources.
-
         var failedSources = results
             .Where(result => !result.IsSuccess)
             .Select(result => result.Source)
             .ToList();
-
-        // Determine overall search status.
 
         SearchStatus status = failedSources.Count switch
         {
@@ -89,8 +101,6 @@ public class DocumentAggregationService
             1 => SearchStatus.PartialSuccess,
             _ => SearchStatus.Failed
         };
-
-        // Merge successful results and map them to DTOs.
 
         var documents = results
             .Where(result => result.IsSuccess)
@@ -102,7 +112,8 @@ public class DocumentAggregationService
                     Source = result.Source,
                     CreatedAt = document.CreatedAt
                 }))
-            .OrderByDescending(document => document.CreatedAt)
+            .OrderByDescending(
+                document => document.CreatedAt)
             .ThenBy(document => document.Source)
             .ThenBy(document => document.Id)
             .ToList();
@@ -115,8 +126,6 @@ public class DocumentAggregationService
             Documents = documents
         };
 
-        // Create the search history record.
-
         var history = new SearchHistory
         {
             Vin = vin,
@@ -128,31 +137,70 @@ public class DocumentAggregationService
             DurationMs = stopwatch.ElapsedMilliseconds
         };
 
-        // Persistence failure should not discard
-        // successfully retrieved documents.
+        // Persist search history.
 
-        try
+        using (var databaseActivity =
+            DocumentViewerTracing.ActivitySource.StartActivity(
+                "PersistSearchHistory"))
         {
-            await _repository.AddAsync(
-                history,
-                cancellationToken);
-        }
-        catch (OperationCanceledException)
-            when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(
-                "Search history persistence failed. " +
-                "Exception type: {ExceptionType}",
-                exception.GetType().Name);
+            try
+            {
+                await _repository.AddAsync(
+                    history,
+                    cancellationToken);
+
+                databaseActivity?.SetStatus(
+                    ActivityStatusCode.Ok);
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                DocumentViewerMetrics
+                    .RecordPersistenceFailure();
+
+                databaseActivity?.SetStatus(
+                    ActivityStatusCode.Error);
+
+                _logger.LogError(
+                    "Search history persistence failed. " +
+                    "Exception type: {ExceptionType}",
+                    exception.GetType().Name);
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
 
         stopwatch.Stop();
+
+        // Record application metrics.
+
+        DocumentViewerMetrics.RecordSearchCompleted(
+            status,
+            documents.Count,
+            stopwatch.Elapsed.TotalMilliseconds);
+
+        // Add tracing information.
+
+        activity?.SetTag(
+            "search.status",
+            status.ToString());
+
+        activity?.SetTag(
+            "search.document_count",
+            documents.Count);
+
+        activity?.SetTag(
+            "search.failed_source_count",
+            failedSources.Count);
+
+        activity?.SetStatus(
+            status == SearchStatus.Failed
+                ? ActivityStatusCode.Error
+                : ActivityStatusCode.Ok);
 
         _logger.LogInformation(
             "Document search completed. " +
@@ -171,6 +219,14 @@ public class DocumentAggregationService
             Task<IReadOnlyList<VehicleDocument>>> fetch,
         CancellationToken cancellationToken)
     {
+        using var activity =
+            DocumentViewerTracing.ActivitySource.StartActivity(
+                "FetchExternalDocuments");
+
+        activity?.SetTag(
+            "document.source",
+            source.ToString());
+
         var stopwatch = Stopwatch.StartNew();
 
         try
@@ -180,6 +236,13 @@ public class DocumentAggregationService
                 source);
 
             var documents = await fetch(cancellationToken);
+
+            activity?.SetTag(
+                "document.count",
+                documents.Count);
+
+            activity?.SetStatus(
+                ActivityStatusCode.Ok);
 
             return new SourceResult
             {
@@ -199,6 +262,16 @@ public class DocumentAggregationService
             or OperationCanceledException
             or JsonException)
         {
+            DocumentViewerMetrics.RecordExternalFailure(
+                source);
+
+            activity?.SetStatus(
+                ActivityStatusCode.Error);
+
+            activity?.SetTag(
+                "error.type",
+                exception.GetType().Name);
+
             _logger.LogWarning(
                 "External request failed for {Source}. " +
                 "Exception type: {ExceptionType}",
@@ -216,6 +289,10 @@ public class DocumentAggregationService
         finally
         {
             stopwatch.Stop();
+
+            DocumentViewerMetrics.RecordExternalOperation(
+                source,
+                stopwatch.Elapsed.TotalMilliseconds);
 
             _logger.LogInformation(
                 "External operation completed for {Source} " +

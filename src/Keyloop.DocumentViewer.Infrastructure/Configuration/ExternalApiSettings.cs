@@ -15,5 +15,11 @@ public class ExternalApiOptions
 
     public int TimeoutSeconds { get; set; } = 3;
 
+    public int TotalTimeoutSeconds { get; set; } = 8;
+
+    public int MaxRetryAttempts { get; set; } = 1;
+
+    public int RetryDelayMilliseconds { get; set; } = 200;
+
     public string Mode { get; set; } = "success";
 }

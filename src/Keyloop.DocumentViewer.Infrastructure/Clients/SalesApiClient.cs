@@ -6,7 +6,7 @@ using Keyloop.DocumentViewer.Domain.Enums;
 using Keyloop.DocumentViewer.Infrastructure.Configuration;
 using Keyloop.DocumentViewer.Infrastructure.Models;
 using Microsoft.Extensions.Options;
-
+using Polly.Timeout;
 namespace Keyloop.DocumentViewer.Infrastructure.Clients;
 
 public class SalesApiClient : ISalesApiClient
@@ -26,14 +26,15 @@ public class SalesApiClient : ISalesApiClient
         GetDocumentsAsync(
             string vin,
             CancellationToken cancellationToken)
+
     {
         string endpoint =
             $"api/sales/documents/{Uri.EscapeDataString(vin)}" +
             $"?mode={Uri.EscapeDataString(_settings.Mode)}";
 
-        using var response = await _httpClient.GetAsync(
-            endpoint,
-            cancellationToken);
+        using var response = await SendRequestAsync(
+    endpoint,
+    cancellationToken);
 
         response.EnsureSuccessStatusCode();
 
@@ -72,4 +73,23 @@ public class SalesApiClient : ISalesApiClient
             })
             .ToList();
     }
+    private async Task<HttpResponseMessage> SendRequestAsync(
+    string endpoint,
+    CancellationToken cancellationToken)
+{
+    try
+    {
+        return await _httpClient.GetAsync(
+            endpoint,
+            cancellationToken);
+    }
+    catch (TimeoutRejectedException exception)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        throw new TimeoutException(
+            "Sales API request exceeded its timeout.",
+            exception);
+    }
+}
 }

@@ -1,6 +1,57 @@
-@Keyloop.DocumentViewer.Api_HostAddress = http://localhost:5004
+@baseUrl = http://localhost:5100
+@mockUrl = http://localhost:5101
+@validVin = 1HGCM82633A004352
+@unknownVin = 1HGCM82633A004353
 
-GET {{Keyloop.DocumentViewer.Api_HostAddress}}/weatherforecast/
+### 1. Application health check
+
+GET {{baseUrl}}/health
+
+### 2. OpenAPI documentation
+
+GET {{baseUrl}}/openapi/v1.json
+
+### 3. Successful document search
+
+GET {{baseUrl}}/api/vehicles/{{validVin}}/documents
 Accept: application/json
 
-###
+### 4. Lowercase VIN normalization
+
+GET {{baseUrl}}/api/vehicles/1hgcm82633a004352/documents
+Accept: application/json
+
+### 5. Unknown vehicle
+
+GET {{baseUrl}}/api/vehicles/{{unknownVin}}/documents
+Accept: application/json
+
+### 6. Invalid VIN length
+
+GET {{baseUrl}}/api/vehicles/ABC123/documents
+Accept: application/json
+
+### 7. Invalid VIN character
+
+GET {{baseUrl}}/api/vehicles/1HGCM82633I004352/documents
+Accept: application/json
+
+### 8. Mock Sales API
+
+GET {{mockUrl}}/api/sales/documents/{{validVin}}
+
+### 9. Mock Service API
+
+GET {{mockUrl}}/api/service/documents/{{validVin}}
+
+### 10. Mock Sales API failure
+
+GET {{mockUrl}}/api/sales/documents/{{validVin}}?mode=failure
+
+### 11. Mock Service API timeout simulation
+
+GET {{mockUrl}}/api/service/documents/{{validVin}}?mode=timeout
+
+### 12. Mock empty response
+
+GET {{mockUrl}}/api/sales/documents/{{validVin}}?mode=empty

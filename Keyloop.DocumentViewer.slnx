@@ -7,6 +7,7 @@
     <Project Path="src/Keyloop.DocumentViewer.MockApis/Keyloop.DocumentViewer.MockApis.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Keyloop.DocumentViewer.IntegrationTests/Keyloop.DocumentViewer.IntegrationTests.csproj" />
     <Project Path="tests/Keyloop.DocumentViewer.UnitTests/Keyloop.DocumentViewer.UnitTests.csproj" />
   </Folder>
 </Solution>
